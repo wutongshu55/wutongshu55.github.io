@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天津科技大学 - 高等数学学习中心</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- 简化前端：移除外部 polyfill 依赖，直接加载本地脚本 -->
+</head>
+<body>
+    <!-- 兼容性提示（可在需要时启用） -->
+    <!-- 顶部导航栏 -->
+    <nav class="top-nav">
+        <div class="nav-brand">
+            <div class="logo">TUST</div>
+            <div class="brand-text">
+                <span class="brand-title">天津科技大学</span>
+                <span class="brand-subtitle">高等数学学习中心</span>
+            </div>
+        </div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="knowledge">📚 知识点讲解</button>
+            <button class="nav-tab" data-tab="practice">✏️ 题库练习</button>
+            <button class="nav-tab" data-tab="ai-tutor">🤖 AI 智能讲题</button>
+            <button class="nav-tab" data-tab="exam">📝 期末模拟</button>
+        </div>
+        <div class="nav-user">
+            <div class="login-status" id="loginStatus">
+                <span id="userStatus">👤 未登录</span>
+                <div class="login-dropdown">
+                    <button onclick="showLoginModal()" class="btn-login">登录</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 内容区域 -->
+    <main class="content-area">
+
+        <!-- 板块1: 知识点讲解 -->
+        <section id="knowledge" class="tab-panel active">
+            <div class="panel-header">
+                <h2>📚 知识点体系</h2>
+                <p>天津科技大学高等数学（上/下）完整知识框架</p>
+            </div>
+            <div class="knowledge-tree" id="knowledgeTree">
+                <!-- 动态生成 -->
+            </div>
+
+            <!-- 知识点详情弹窗 -->
+            <div id="topicModal" class="modal-overlay" onclick="closeModal(event)">
+                <div class="modal-content" onclick="event.stopPropagation()">
+                    <div class="modal-header">
+                        <h3 id="modalTitle">知识点标题</h3>
+                        <button class="modal-close" onclick="closeModal()">✕</button>
+                    </div>
+                    <div class="modal-body" id="modalBody">
+                        <!-- 动态内容 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 板块2: 题库练习 -->
+        <section id="practice" class="tab-panel">
+            <div class="panel-header">
+                <h2>✏️ 题库练习</h2>
+                <p>精选天津科技大学历年真题与经典例题</p>
+            </div>
+            <div class="practice-container">
+                <div class="filter-bar">
+                    <select id="chapterFilter" onchange="filterProblems()">
+                        <option value="all">全部章节</option>
+                        <option value="ch1">第一章：函数与极限</option>
+                        <option value="ch2">第二章：导数与微分</option>
+                        <option value="ch3">第三章：微分中值定理</option>
+                        <option value="ch4">第四章：不定积分</option>
+                        <option value="ch5">第五章：定积分</option>
+                        <option value="ch6">第六章：微分方程</option>
+                    </select>
+                    <select id="diffFilter" onchange="filterProblems()">
+                        <option value="all">全部难度</option>
+                        <option value="easy">基础题</option>
+                        <option value="medium">中等题</option>
+                        <option value="hard">难题</option>
+                    </select>
+                    <select id="typeFilter" onchange="filterProblems()">
+                        <option value="all">全部题型</option>
+                        <option value="limit">求极限</option>
+                        <option value="derivative">求导数</option>
+                        <option value="integral">求积分</option>
+                        <option value="proof">证明题</option>
+                        <option value="application">应用题</option>
+                    </select>
+                </div>
+
+                <div class="problems-list" id="problemsList">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 板块3: AI 智能讲题 -->
+        <section id="ai-tutor" class="tab-panel">
+            <div class="panel-header">
+                <h2>🤖 AI 智能讲题</h2>
+                <p>输入任意高数题目，AI 为你个性化讲解</p>
+            </div>
+            <div class="ai-container">
+                <div class="ai-welcome">
+                    <div class="ai-avatar">🤖</div>
+                    <div class="ai-intro">
+                        <h3>你好！我是你的高数 AI 助教</h3>
+                        <ul>
+                            <li>📖 讲解任意高数题目的解题思路</li>
+                            <li>🎯 针对你的薄弱点个性化辅导</li>
+                            <li>💡 提供多种解法和技巧总结</li>
+                            <li>📊 分析题目考点和难度</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="quick-questions">
+                    <h4>🔥 热门提问</h4>
+                    <div class="quick-tags">
+                        <button onclick="askQuick('请详细讲解洛必达法则的使用条件和注意事项，并举例说明')">洛必达法则怎么用？</button>
+                        <button onclick="askQuick('请讲解分部积分法的口诀，反对幂指三是什么意思，并举例')">分部积分口诀？</button>
+                        <button onclick="askQuick('请总结求极限的所有方法：定义法、运算法则、两个重要极限、等价无穷小、洛必达法则、泰勒公式')">求极限有哪些方法？</button>
+                        <button onclick="askQuick('请讲解泰勒公式在求极限中的应用，并给出例题')">泰勒公式怎么用？</button>
+                        <button onclick="askQuick('请总结定积分的几何应用：平面图形面积、旋转体体积、曲线弧长')">定积分几何应用？</button>
+                        <button onclick="askQuick('请讲解二阶常系数线性微分方程的通解求法，包括齐次和非齐次')">微分方程怎么解？</button>
+                    </div>
+                </div>
+
+                <div class="ai-input-area">
+                    <textarea id="aiQuestion" placeholder="输入你的高数题目或问题，比如：求极限 lim(x→0) (sinx - x)/x³..." rows="4"></textarea>
+                    <div class="ai-input-actions">
+                        <button class="btn-camera" onclick="alert('拍照功能需要后端支持，当前为演示版')">📷 拍照识题</button>
+                        <button class="btn-voice" onclick="alert('语音功能需要后端支持，当前为演示版')">🎤 语音输入</button>
+                        <button class="btn-send" onclick="sendToAI()">🚀 发送提问</button>
+                    </div>
+                </div>
+
+                <div class="ai-chat-history" id="aiChatHistory">
+                    <!-- 对话记录 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 板块4: 期末模拟 -->
+        <section id="exam" class="tab-panel">
+            <div class="panel-header">
+                <h2>📝 期末模拟考试</h2>
+                <p>天津科技大学高等数学期末模拟（120分钟 · 100分）</p>
+            </div>
+            <div class="exam-container">
+                <div class="exam-setup" id="examSetup">
+                    <div class="exam-card">
+                        <h3>📋 模拟考试设置</h3>
+                        <div class="exam-options">
+                            <div class="option-group">
+                                <label>选择学期：</label>
+                                <div class="radio-group">
+                                    <label><input type="radio" name="semester" value="up" checked> 高等数学（上）</label>
+                                    <label><input type="radio" name="semester" value="down"> 高等数学（下）</label>
+                                </div>
+                            </div>
+                            <div class="option-group">
+                                <label>题目数量：</label>
+                                <select id="questionCount">
+                                    <option value="10">10 题（快速练习）</option>
+                                    <option value="20" selected>20 题（标准模拟）</option>
+                                    <option value="30">30 题（全面检测）</option>
+                                </select>
+                            </div>
+                            <div class="option-group">
+                                <label>难度分布：</label>
+                                <div class="diff-distribution">
+                                    <div class="diff-bar">
+                                        <span>基础 40%</span>
+                                        <div class="bar"><div style="width:40%"></div></div>
+                                    </div>
+                                    <div class="diff-bar">
+                                        <span>中等 40%</span>
+                                        <div class="bar"><div style="width:40%"></div></div>
+                                    </div>
+                                    <div class="diff-bar">
+                                        <span>难题 20%</span>
+                                        <div class="bar"><div style="width:20%"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn-start-exam" onclick="startExam()">🚀 开始模拟考试</button>
+                    </div>
+
+                    <div class="exam-stats">
+                        <h3>📊 你的考试记录</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-num" id="statCompleted">0</span>
+                                <span class="stat-label">已完成</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-num" id="statAvg">--</span>
+                                <span class="stat-label">平均分</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-num" id="statMax">--</span>
+                                <span class="stat-label">最高分</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-num" id="statTime">--</span>
+                                <span class="stat-label">总用时</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exam-interface hidden" id="examInterface">
+                    <div class="exam-timer-bar">
+                        <div class="timer">⏱️ <span id="timerDisplay">120:00</span></div>
+                        <div class="progress">题目 <span id="currentQ">1</span> / <span id="totalQ">20</span></div>
+                        <button class="btn-submit" onclick="submitExam()">交卷</button>
+                    </div>
+                    <div class="exam-question-area" id="examQuestionArea">
+                        <!-- 动态加载题目 -->
+                    </div>
+                    <div class="exam-nav">
+                        <button class="btn-prev" onclick="prevQuestion()">← 上一题</button>
+                        <div class="question-dots" id="questionDots"></div>
+                        <button class="btn-next" onclick="nextQuestion()">下一题 →</button>
+                    </div>
+                </div>
+
+                <div class="exam-result hidden" id="examResult">
+                    <div class="result-card">
+                        <h3>🎉 考试完成！</h3>
+                        <div class="score-display">
+                            <div class="score-circle">
+                                <span class="score-num" id="finalScore">0</span>
+                                <span class="score-total">/ 100</span>
+                            </div>
+                        </div>
+                        <div class="result-details">
+                            <div class="detail-item">
+                                <span>✅ 正确</span>
+                                <span id="correctCount">0</span>
+                            </div>
+                            <div class="detail-item">
+                                <span>❌ 错误</span>
+                                <span id="wrongCount">0</span>
+                            </div>
+                            <div class="detail-item">
+                                <span>⏱️ 用时</span>
+                                <span id="timeUsed">--</span>
+                            </div>
+                        </div>
+                        <div class="result-actions">
+                            <button onclick="reviewExam()">📖 查看解析</button>
+                            <button onclick="restartExam()">🔄 再来一次</button>
+                            <button onclick="askAIReview()">🤖 AI 错题分析</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 登录模态框 -->
+        <div id="loginModal" class="modal-overlay" onclick="closeLoginModal(event)">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <h3>🔐 登录学习平台</h3>
+                    <button class="modal-close" onclick="closeLoginModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="login-form">
+                        <div class="form-group">
+                            <label>学号/用户名：</label>
+                            <input type="text" id="username" placeholder="请输入学号">
+                        </div>
+                        <div class="form-group">
+                            <label>密码：</label>
+                            <input type="password" id="password" placeholder="请输入密码">
+                        </div>
+                        <div class="form-actions">
+                            <button onclick="quickLogin('demo001', '123456')" class="btn-quick">👤 使用演示账号</button>
+                            <button onclick="userLogin()" class="btn-submit">🚀 登录</button>
+                        </div>
+                        <div class="preset-info">
+                            <h4>🎯 预设演示账号</h4>
+                            <p>• 学号：demo001 密码：123456</p>
+                            <p>• 学号：tust2024 密码：tust2024</p>
+                            <p>• 学号：student 密码：student123</p>
+                            <p>💡 使用任意一个账号即可登录体验完整功能</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 底部 -->
+    <footer class="platform-footer">
+        <p>🏫 天津科技大学 · 高等数学学习中心</p>
+        <p>Made with ❤️ for TUST students</p>
+    </footer>
+
+    <!-- 直接按顺序加载本地脚本（保证函数可用） -->
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

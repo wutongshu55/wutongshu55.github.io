@@ -1,0 +1,77 @@
+    res.status(r.status);
+    r.body.pipe(res);
+  } catch (e) {
+    res.status(500).json({ error: String(e) });
+  }
+});
+
+app.listen(3001, () => console.log('AI proxy listening on 3001'));
+```
+
+使用 `pm2` 管理（或 systemd）
+```bash
+sudo npm install -g pm2
+# 启动
+cd /var/www/tust-math-platform
+pm2 start server.js --name ai-proxy --env production
+pm2 save
+# 设置开机自启
+pm2 startup
+```
+
+示例 Nginx 配置（`/etc/nginx/sites-available/tust`）
+```
+server {
+    listen 80;
+    server_name yourdomain.com www.yourdomain.com;
+
+    root /var/www/tust-math-platform;
+    index index.html;
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:3001/api/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection \"upgrade\";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+```
+启用并申请证书：
+```bash
+sudo ln -s /etc/nginx/sites-available/tust /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl reload nginx
+
+# Certbot 自动配置 SSL
+sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com
+```
+
+防火墙（UFW）：
+```bash
+sudo ufw allow 'Nginx Full'
+sudo ufw enable
+```
+
+前端调用（修改 app.js）
+- 把请求地址改为相对路径 `/api/ai/chat/completions`，这样浏览器请求服务器的代理，不会泄露 Key：
+```js
+var BIGMODEL_BASE_URL = '/api/ai';
+```
+
+安全与运维提示（必须读）
+- 永远不要把 `BIGMODEL_API_KEY` 提交到代码仓库；在 VPS 用环境变量或 secret 管理。  
+- 生产环境使用 HTTPS（Let's Encrypt）。  
+- 日志轮转、pm2/ systemd 监控、定期安全更新。  
+
+需要我生成下面任一项的详细脚本或配置文件？
+1) 完整 server.js + `pm2` 启动脚本 与 `nginx` 配置（我可以生成并说明如何部署）。  
+2) GitHub Pages / Netlify 步骤脚本（自动化部署）。  
+3) 本地一键启动（仅用于测试）脚本：`python -m http.server` 或 `npx http-server`。  
+
+回复选项 1/2/3，或告诉我你选 A/B（静态或 VPS），我就给你下一步的可复制命令与文件。
