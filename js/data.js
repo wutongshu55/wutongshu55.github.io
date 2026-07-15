@@ -1,4 +1,254 @@
-// 简化的数据文件，使用 ES5 语法，避免模板字符串
+// ===== 学习资源数据（根据用户详细要求重新设计） =====
+var resourceData = [
+    // ===== 编程与开发类 =====
+    { cat: 'programming', icon: '🐍', title: 'Python编程', desc: '零基础入门到实战（推荐：freeCodeCamp、菜鸟教程）', tag: '免费', level: '基础', free: true, link: 'https://www.freecodecamp.org/chinese/' },
+    { cat: 'programming', icon: '💻', title: 'C语言', desc: '单片机C语言入门（推荐：C语言中文网、慕课网）', tag: '免费', level: '基础', free: true, link: 'https://www.dotcpp.com/' },
+    { cat: 'programming', icon: '⚡', title: 'C++', desc: '4小时快速入门（推荐：Codecademy免费课程）', tag: '免费', level: '进阶', free: true, link: 'https://www.codecademy.com/learn/learn-c-plus-plus' },
+    { cat: 'programming', icon: '🌐', title: 'JavaScript', desc: '网页特效开发（推荐：MDN Web Docs、W3Schools）', tag: '免费', level: '进阶', free: true, link: 'https://developer.mozilla.org/zh-CN/docs/Web/JavaScript' },
+    { cat: 'programming', icon: '🧮', title: '数据结构与算法', desc: '算法入门（推荐：LeetCode、五分钟学算法）', tag: '免费', level: '进阶', free: true, link: 'https://leetcode.cn/' },
+    { cat: 'programming', icon: '🤖', title: '机器学习', desc: '零基础入门（推荐：吴恩达Coursera免费课程、BedAider）', tag: '免费', level: '进阶', free: true, link: 'https://www.coursera.org/learn/machine-learning' },
+    { cat: 'programming', icon: '🧠', title: '深度学习', desc: '实战项目（推荐：Fast.ai、Google AI courses）', tag: '免费', level: '高级', free: true, link: 'https://www.fast.ai/' },
+    
+    // ===== 硬件与电子类 =====
+    { cat: 'hardware', icon: '🤖', title: '单片机开发', desc: 'STM32实战（推荐：B站搜索STM32教程、正点原子）', tag: '免费', level: '核心', free: true, link: 'https://space.bilibili.com/326092240' },
+    { cat: 'hardware', icon: '🔧', title: '电子电路', desc: '电路入门（推荐：中国大学MOOC电路课程）', tag: '免费', level: '核心', free: true, link: 'https://www.icourse163.org/' },
+    { cat: 'hardware', icon: '🖥️', title: '硬件设计', desc: 'PCB设计实战（推荐：立创EDA教程、Altium Designer入门）', tag: '免费', level: '核心', free: true, link: 'https://www.lceda.cn/' },
+    { cat: 'hardware', icon: '⚙️', title: '嵌入式系统', desc: '开发实战（推荐：The Odin Project嵌入式部分）', tag: '免费', level: '进阶', free: true, link: 'https://www.theodinproject.com/' },
+    { cat: 'hardware', icon: '🔌', title: 'Arduino开发', desc: '快速原型验证（推荐：Arduino官方教程）', tag: '免费', level: '基础', free: true, link: 'https://www.arduino.cc/' },
+    
+    // ===== 数学与理论类 =====
+    { cat: 'math', icon: '📐', title: '高等数学', desc: '考研数学基础（推荐：中国大学MOOC、3Blue1Brown视频）', tag: '免费', level: '核心', free: true, link: 'https://www.icourse163.org/' },
+    { cat: 'math', icon: '📊', title: '线性代数', desc: '零基础入门（推荐：MIT OpenCourseWare、Khan Academy）', tag: '免费', level: '核心', free: true, link: 'https://ocw.mit.edu/' },
+    { cat: 'math', icon: '🎲', title: '概率论与数理统计', desc: '实战应用（推荐：Coursera免费课程）', tag: '免费', level: '进阶', free: true, link: 'https://www.coursera.org/' },
+    { cat: 'math', icon: '🧩', title: '离散数学', desc: '零基础入门（推荐：Trevor Bass教程）', tag: '免费', level: '进阶', free: true, link: 'https://www.youtube.com/' },
+    
+    // ===== 动画与设计类 =====
+    { cat: 'design', icon: '🎬', title: '3D动画制作', desc: 'Maya入门（推荐：B站Maya教程）', tag: '免费', level: '兴趣', free: true, link: 'https://space.bilibili.com/' },
+    { cat: 'design', icon: '🎥', title: '视频剪辑', desc: 'Pr/Ae实战（推荐：B站PR/AE教程）', tag: '免费', level: '兴趣', free: true, link: 'https://space.bilibili.com/' },
+    
+    // ===== 语言学习类 =====
+    { cat: 'language', icon: '🗣️', title: '英语学习', desc: '四六级+考研英语（推荐：不背单词App、墨墨背单词）', tag: '免费', level: '工具', free: true, link: 'https://www.dancimusic.com/' },
+    { cat: 'language', icon: '🌸', title: '日语学习', desc: '新标准日本语（推荐：B站日语教程）', tag: '免费', level: '兴趣', free: true, link: 'https://space.bilibili.com/' },
+    
+    // ===== 职业技能与工具类 =====
+    { cat: 'tools', icon: '📊', title: 'Office办公', desc: 'Word/Excel/PPT实战', tag: '免费', level: '工具', free: true, link: '#' },
+    { cat: 'tools', icon: '💻', title: 'VSCode', desc: '代码编辑器高效使用', tag: '免费', level: '工具', free: true, link: '#' },
+    { cat: 'tools', icon: '📋', title: 'Git/GitHub', desc: '版本控制（推荐：GitHub官方教程）', tag: '免费', level: '工具', free: true, link: 'https://docs.github.com/' }
+];
+
+// ===== 检验项目数据（根据用户详细要求重新设计） =====
+var projectData = [
+    // ===== 核心项目（⭐⭐⭐） =====
+    { 
+        id: 'p1', 
+        title: 'STM32智能寻迹小车', 
+        desc: '从基础寻迹→避障→视觉识别→远程控制→发射机构，逐步叠加功能',
+        level: '核心', 
+        priority: '⭐⭐⭐',
+        skills: ['STM32', 'C语言', 'PCB设计', '传感器'],
+        difficulty: '进阶',
+        cat: 'embedded' 
+    },
+    { 
+        id: 'p2', 
+        title: 'OpenMV视觉识别系统', 
+        desc: '实现颜色识别、Apriltag定位、目标追踪',
+        level: '核心', 
+        priority: '⭐⭐⭐',
+        skills: ['OpenMV', 'Python', '通信控制'],
+        difficulty: '进阶',
+        cat: 'competition' 
+    },
+    { 
+        id: 'p3', 
+        title: 'PCB设计实战', 
+        desc: '从降压模块→主控板→完整系统集成板',
+        level: '核心', 
+        priority: '⭐⭐⭐',
+        skills: ['原理图设计', 'PCB布局', '焊接'],
+        difficulty: '进阶',
+        cat: 'hardware' 
+    },
+    
+    // ===== 进阶项目（⭐⭐） =====
+    { 
+        id: 'p4', 
+        title: '多机通信协同系统', 
+        desc: '多个小车间的数据交互与协同控制',
+        level: '进阶', 
+        priority: '⭐⭐',
+        skills: ['串口通信', '无线模块', '多机同步'],
+        difficulty: '高级',
+        cat: 'embedded' 
+    },
+    { 
+        id: 'p5', 
+        title: '嵌入式Linux开发环境', 
+        desc: '在VM中搭建Linux环境，编写和调试STM32代码',
+        level: '进阶', 
+        priority: '⭐⭐',
+        skills: ['Linux', '虚拟机', '交叉编译'],
+        difficulty: '高级',
+        cat: 'embedded' 
+    },
+    { 
+        id: 'p6', 
+        title: '数据采集与可视化', 
+        desc: '用Python采集传感器数据并实时显示',
+        level: '进阶', 
+        priority: '⭐⭐',
+        skills: ['Python', '数据处理', '可视化'],
+        difficulty: '进阶',
+        cat: 'programming' 
+    },
+    
+    // ===== 兴趣项目（⭐） =====
+    { 
+        id: 'p7', 
+        title: '个人博客网站', 
+        desc: '用Web技术搭建技术博客',
+        level: '兴趣', 
+        priority: '⭐',
+        skills: ['HTML', 'CSS', 'JavaScript'],
+        difficulty: '基础',
+        cat: 'programming' 
+    },
+    { 
+        id: 'p8', 
+        title: 'Arduino智能花盆', 
+        desc: '自动浇水、光照监测',
+        level: '兴趣', 
+        priority: '⭐',
+        skills: ['Arduino', '传感器', '自动化'],
+        difficulty: '基础',
+        cat: 'hardware' 
+    }
+];
+
+// ===== 作品集数据（根据用户详细要求重新设计） =====
+var portfolioData = [
+    { 
+        icon: '🚗', 
+        title: 'STM32智能寻迹小车项目', 
+        desc: '完整实现的智能小车系统，集成循迹、避障、视觉识别等功能，支持多车协同控制',
+        tags: ['STM32', 'OpenMV', 'PID', '多机通信'],
+        date: '2025-12',
+        image: 'https://via.placeholder.com/320x200/00d4ff/0a0e1a?text=STM32+智能小车'
+    },
+    { 
+        icon: '📟', 
+        title: '多功能微电子实验板', 
+        desc: '自主设计的实验开发板，集成传感器接口、显示模块和通信功能，支持多种实验项目',
+        tags: ['Altium', 'PCB设计', '硬件设计', '实验板'],
+        date: '2025-10',
+        image: 'https://via.placeholder.com/320x200/4ecdc4/0a0e1a?text=实验开发板'
+    },
+    { 
+        icon: '🤖', 
+        title: 'ROBOTAC竞赛机器人', 
+        desc: '参与全国大学生机器人锦标赛的参赛作品，包含机械结构设计和控制系统开发',
+        tags: ['竞赛', '机器人', '机械设计', '嵌入式系统'],
+        date: '2024-11',
+        image: 'https://via.placeholder.com/320x200/ff6b6b/0a0e1a?text=ROBOTAC机器人'
+    },
+    { 
+        icon: '📊', 
+        title: '微电子学习平台', 
+        desc: '本学习平台网站，集成了学习资源、项目管理和AI辅导功能',
+        tags: ['Web开发', '响应式设计', 'AI集成', 'MathJax'],
+        date: '2026-01',
+        image: 'https://via.placeholder.com/320x200/ffe66d/0a0e1a?text=学习平台'
+    }
+];
+
+// ===== 关于我数据 =====
+var aboutData = {
+    profile: {
+        name: '微电子追光者',
+        role: '天津科技大学 · 微电子科学与工程专业',
+        avatar: '🧑‍💻',
+        tags: ['硬件电路', '嵌入式', 'FPGA', 'Python', '高数'],
+        contact: {
+            email: 'student@tust.edu.cn',
+            github: 'github.com/yourname',
+            college: '电子信息与自动化学院'
+        },
+        goals: [
+            '掌握模拟 / 数字电路设计与仿真',
+            '熟练使用 STM32 / FPGA 完成嵌入式开发',
+            '参加电子设计竞赛并获奖',
+            '考研进入理想院校深造'
+        ],
+        skills: {
+            programming: ['C/C++', 'Python', 'Verilog', 'JavaScript'],
+            hardware: ['STM32', 'FPGA', 'PCB设计', '传感器'],
+            tools: ['Altium Designer', 'VS Code', 'Git', 'Linux']
+        }
+    }
+};
+
+// ===== 学习路径数据 =====
+var learningPathData = {
+    stages: [
+        {
+            id: 'stage1',
+            title: '阶段一：基础搭建',
+            period: '大一~大二上',
+            status: 'completed',
+            priority: '⭐⭐⭐',
+            description: '专业基础知识积累阶段',
+            items: [
+                { title: '高等数学基础', skills: ['微积分', '线性代数'], priority: '⭐⭐⭐' },
+                { title: '51单片机入门', skills: ['C语言', '硬件控制'], priority: '⭐⭐⭐' },
+                { title: 'C语言巩固', skills: ['指针', '结构体'], priority: '⭐⭐⭐' },
+                { title: '基础电路理论', skills: ['模拟电路', '数字电路'], priority: '⭐⭐⭐' }
+            ]
+        },
+        {
+            id: 'stage2',
+            title: '阶段二：核心技能',
+            period: '大二下~大三上',
+            status: 'current',
+            priority: '⭐⭐⭐',
+            description: '专业核心技能深入阶段',
+            items: [
+                { title: 'STM32系统学习', skills: ['HAL库', '定时器', '通信'], priority: '⭐⭐⭐' },
+                { title: 'PCB设计实战', skills: ['原理图', '布局布线', '焊接'], priority: '⭐⭐⭐' },
+                { title: '寻迹小车项目', skills: ['循迹', '避障', '控制算法'], priority: '⭐⭐⭐' },
+                { title: 'OpenMV视觉入门', skills: ['图像处理', '目标识别'], priority: '⭐⭐⭐' },
+                { title: '考研数学强化', skills: ['高数', '线代', '概率统计'], priority: '⭐⭐⭐' }
+            ]
+        },
+        {
+            id: 'stage3',
+            title: '阶段三：竞赛突破',
+            period: '大三',
+            status: 'pending',
+            priority: '⭐⭐',
+            description: '竞赛实战与能力提升阶段',
+            items: [
+                { title: 'ROBOTAC/电赛项目', skills: ['机器人', '控制系统'], priority: '⭐⭐⭐' },
+                { title: '视觉识别深化', skills: ['深度学习', '目标跟踪'], priority: '⭐⭐' },
+                { title: '多机通信协同', skills: ['无线通信', '分布式系统'], priority: '⭐⭐' },
+                { title: '考研数学真题', skills: ['真题训练', '模拟考试'], priority: '⭐⭐' }
+            ]
+        },
+        {
+            id: 'stage4',
+            title: '阶段四：冲刺',
+            period: '大四',
+            status: 'pending',
+            priority: '⭐⭐',
+            description: '毕业准备与深造阶段',
+            items: [
+                { title: '考研全力冲刺', skills: ['专业课', '公共课'], priority: '⭐⭐⭐' },
+                { title: '毕业设计', skills: ['项目开发', '文档撰写'], priority: '⭐⭐⭐' },
+                { title: '实习/求职准备', skills: ['面试技巧', '项目展示'], priority: '⭐⭐' }
+            ]
+        }
+    ]
+};
+
 var knowledgeData = {
     chapters: [
         { title: '第一章：函数与极限', topics: [{ name: '重要极限', tagText: '基础' }, { name: '等价无穷小', tagText: '技巧' }] },

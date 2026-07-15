@@ -11,13 +11,12 @@ var examQuestions = [];
 // ===== 初始化 =====
 document.addEventListener('DOMContentLoaded', function() {
     initNavigation();
-    initMathSubNav();
-    initKnowledgeTree();
-    initProblemsList();
-    initPlanning();
-    initCourses();
+    initResourceFilter();
+    initLearningPath();
+    initProjects();
+    initPortfolio();
+    initAbout();
     initMainAI();
-    checkLoginStatus();
 });
 
 // ===== 登录功能 =====
@@ -110,6 +109,278 @@ function switchTab(tabId) {
     if (targetPanel) { targetPanel.classList.add('active'); }
     currentTab = tabId;
     window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== 学习资源 =====
+function initResourceFilter() {
+    var filter = document.getElementById('resourceFilter');
+    if (filter) {
+        var btns = filter.querySelectorAll('.rf-btn');
+        for (var i = 0; i < btns.length; i++) {
+            (function(b){
+                b.addEventListener('click', function() {
+                    var fbtns = filter.querySelectorAll('.rf-btn');
+                    for (var k = 0; k < fbtns.length; k++) { fbtns[k].classList.remove('active'); }
+                    b.classList.add('active');
+                    renderResources(b.getAttribute('data-cat'));
+                });
+            })(btns[i]);
+        }
+    }
+    renderResources('all');
+}
+
+function renderResources(cat) {
+    var container = document.getElementById('resourceGrid');
+    if (!container || typeof resourceData === 'undefined') return;
+    var list = resourceData;
+    if (cat && cat !== 'all') {
+        list = resourceData.filter(function(r) { return r.cat === cat; });
+    }
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        html += '<a class="resource-card" href="' + (r.link || '#') + '" target="_blank">';
+        html += '<div class="resource-header">';
+        html += '<div class="resource-icon" style="background: var(--gradient-primary);">' + r.icon + '</div>';
+        html += '<div class="resource-content">';
+        html += '<div class="resource-title">' + r.title + '</div>';
+        html += '<div class="resource-description">' + r.desc + '</div>';
+        html += '</div>';
+        html += '</div>';
+        html += '<div class="resource-footer">';
+        html += '<div class="resource-tags">';
+        html += '<span class="resource-tag">' + getLevelText(r.level) + '</span>';
+        if (r.free) {
+            html += '<span class="free-badge">免费</span>';
+        }
+        html += '</div>';
+        html += '</div>';
+        html += '</a>';
+    }
+    container.innerHTML = html;
+}
+
+function getLevelText(level) {
+    var levelMap = {
+        '基础': '入门',
+        '进阶': '进阶',
+        '高级': '高级',
+        '核心': '核心',
+        '兴趣': '兴趣',
+        '工具': '工具'
+    };
+    return levelMap[level] || level;
+}
+
+// ===== 检验项目 =====
+function initProjects() {
+    renderProjects();
+}
+
+function renderProjects() {
+    var container = document.getElementById('projectList');
+    if (!container || typeof projectData === 'undefined') return;
+    var done = getProjectDone();
+    var html = '';
+    for (var i = 0; i < projectData.length; i++) {
+        var p = projectData[i];
+        var checked = done.indexOf(p.id) !== -1;
+        html += '<div class="project-item' + (checked ? ' done' : '') + '">';
+        html += '<label class="project-check">';
+        html += '<input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="toggleProject(\'' + p.id + '\')">';
+        html += '<span class="check-box"></span>';
+        html += '</label>';
+        html += '<div class="project-info">';
+        html += '<div class="project-title-row"><span class="project-title">' + p.title + '</span><span class="project-level">' + p.level + '</span></div>';
+        html += '<p class="project-desc">' + p.desc + '</p>';
+        html += '</div></div>';
+    }
+    container.innerHTML = html;
+    updateProjectStats();
+}
+
+function getProjectDone() {
+    try { return JSON.parse(localStorage.getItem('projects_done') || '[]'); } catch (e) { return []; }
+}
+
+function toggleProject(id) {
+    try {
+        var done = getProjectDone();
+        var idx = done.indexOf(id);
+        if (idx === -1) done.push(id); else done.splice(idx, 1);
+        localStorage.setItem('projects_done', JSON.stringify(done));
+        renderProjects();
+    } catch (e) {}
+}
+
+function updateProjectStats() {
+    var done = getProjectDone();
+    var total = (typeof projectData !== 'undefined') ? projectData.length : 0;
+    var percent = total ? Math.round((done.length / total) * 100) : 0;
+    var dEl = document.getElementById('projectDone'); if (dEl) dEl.textContent = done.length;
+    var tEl = document.getElementById('projectTotal'); if (tEl) tEl.textContent = total;
+    var pEl = document.getElementById('projectPercent'); if (pEl) pEl.textContent = percent + '%';
+    updateGlobalProgress();
+}
+
+function updateGlobalProgress() {
+    var done = getProjectDone();
+    var total = (typeof projectData !== 'undefined') ? projectData.length : 0;
+    var percent = total ? Math.round((done.length / total) * 100) : 0;
+    
+    // 更新全局进度条
+    var gpFill = document.getElementById('globalProgressFill');
+    var gpNum = document.getElementById('globalProgressNum');
+    if (gpFill) { gpFill.style.width = percent + '%'; }
+    if (gpNum) { gpNum.textContent = percent + '%'; }
+}
+
+// ===== 学习路径 =====
+function initLearningPath() {
+    renderLearningPath();
+}
+
+function renderLearningPath() {
+    var container = document.getElementById('learningPathTimeline');
+    if (!container || typeof learningPathData === 'undefined') return;
+    var html = '';
+    for (var i = 0; i < learningPathData.stages.length; i++) {
+        var stage = learningPathData.stages[i];
+        var isCurrent = stage.status === 'current';
+        var isCompleted = stage.status === 'completed';
+        html += '<div class="path-stage">';
+        html += '<div class="stage-marker">' + (i + 1) + '</div>';
+        html += '<div class="stage-content">';
+        html += '<div class="stage-header">';
+        html += '<div class="stage-title">' + stage.title + '</div>';
+        html += '<div class="stage-period">' + stage.period + '</div>';
+        html += '</div>';
+        html += '<div class="stage-description">' + stage.description + '</div>';
+        html += '<ul class="stage-items">';
+        for (var j = 0; j < stage.items.length; j++) {
+            var item = stage.items[j];
+            html += '<li class="stage-item">';
+            html += '<span class="stage-item-title">' + item.title + '</span>';
+            html += '<span class="stage-item-badge">' + item.priority + '</span>';
+            html += '</li>';
+        }
+        html += '</ul>';
+        html += '</div>';
+        html += '</div>';
+    }
+    container.innerHTML = html;
+}
+
+// ===== 关于我 =====
+function initAbout() {
+    renderAbout();
+}
+
+function renderAbout() {
+    if (typeof aboutData === 'undefined') return;
+    
+    // 渲染个人信息卡片
+    var profileCard = document.querySelector('.profile-card');
+    if (profileCard && aboutData.profile) {
+        var p = aboutData.profile;
+        profileCard.innerHTML = `
+            <div class="avatar">${p.avatar}</div>
+            <h3>${p.name}</h3>
+            <p class="about-role">${p.role}</p>
+            <div class="about-tags">
+                ${p.tags.map(tag => `<span>${tag}</span>`).join('')}
+            </div>
+            <div class="about-contact">
+                <p>📧 邮箱：${p.contact.email}</p>
+                <p>💻 GitHub：${p.contact.github}</p>
+                <p>🏫 学院：${p.contact.college}</p>
+            </div>
+        `;
+    }
+    
+    // 渲染目标列表
+    var goalsList = document.querySelector('.about-list');
+    if (goalsList && aboutData.profile.goals) {
+        goalsList.innerHTML = aboutData.profile.goals.map(goal => `
+            <li>
+                <span>🎯</span>
+                ${goal}
+            </li>
+        `).join('');
+    }
+}
+
+// ===== 我的作品集 =====
+function initPortfolio() {
+    renderPortfolio();
+}
+
+function renderPortfolio() {
+    var container = document.getElementById('portfolioGrid');
+    if (!container || typeof portfolioData === 'undefined') return;
+    var html = '';
+    
+    // 检查是否有作品，如果没有显示占位符
+    if (portfolioData.length === 0) {
+        html += '<div class="portfolio-placeholder">';
+        html += '<div class="portfolio-placeholder-icon">📁</div>';
+        html += '<div>暂无作品，开始你的第一个项目吧！</div>';
+        html += '</div>';
+    } else {
+        for (var i = 0; i < portfolioData.length; i++) {
+            var p = portfolioData[i];
+            html += '<div class="portfolio-card">';
+            html += '<div class="portfolio-image" style="background-image: url(\'' + (p.image || 'https://via.placeholder.com/320x200/00d4ff/0a0e1a?text=Project+X') + '\')"></div>';
+            html += '<div class="portfolio-content">';
+            html += '<h3 class="portfolio-title">' + p.title + '</h3>';
+            html += '<p class="portfolio-description">' + p.desc + '</p>';
+            html += '<div class="portfolio-tags">';
+            for (var t = 0; t < p.tags.length; t++) { 
+                html += '<span class="skill-tag">' + p.tags[t] + '</span>'; 
+            }
+            html += '</div>';
+            html += '<div class="portfolio-date">';
+            html += '<span>📅</span>';
+            html += p.date;
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+        }
+    }
+    container.innerHTML = html;
+}
+
+// ===== 关于我 =====
+function initAbout() {
+    var container = document.getElementById('aboutData');
+    if (!container) return;
+    var done = getProjectDone();
+    var total = (typeof projectData !== 'undefined') ? projectData.length : 0;
+    var pct = total ? Math.round((done.length / total) * 100) : 0;
+    var resCount = (typeof resourceData !== 'undefined') ? resourceData.length : 0;
+    var pfCount = (typeof portfolioData !== 'undefined') ? portfolioData.length : 0;
+    var html = '';
+    html += statRow('已完成项目', done.length + ' / ' + total);
+    html += statRow('项目完成率', pct + '%');
+    html += statRow('学习资源', resCount + ' 个');
+    html += statRow('作品数量', pfCount + ' 个');
+    container.innerHTML = html;
+}
+
+function statRow(label, value) {
+    return '<div class="about-data-row"><span>' + label + '</span><strong>' + value + '</strong></div>';
+}
+
+// ===== 总进度（资源 + 项目） =====
+function updateGlobalProgress() {
+    var done = getProjectDone();
+    var total = (typeof projectData !== 'undefined') ? projectData.length : 0;
+    var pct = total ? Math.round((done.length / total) * 100) : 0;
+    var fill = document.getElementById('globalProgressFill');
+    var num = document.getElementById('globalProgressNum');
+    if (fill) fill.style.width = pct + '%';
+    if (num) num.textContent = pct + '%';
 }
 
 // ===== 高等数学子导航 =====
@@ -375,7 +646,10 @@ var AI_MODEL = 'tencent/hy3:free';
 // BigModel (用户提供) — 若要更改，请替换下面常量
 var BIGMODEL_BASE_URL = 'https://open.bigmodel.cn/api/paas/v4';
 var BIGMODEL_API_KEY = 'c7a8bb4ea71642b1ac0dc09acbc9044a.wTRzID6lFqtejfTc';
-var BIGMODEL_MODEL = 'glm-4.5-air';
+var BIGMODEL_MODEL = 'glm-4.6V';
+// 超时配置（毫秒）
+var BIGMODEL_STREAM_TIMEOUT_MS = 120000; // 流式请求最长等待 120s（可根据需要调整，0 表示不超时）
+var BIGMODEL_REQUEST_TIMEOUT_MS = 60000; // 非流式普通请求超时 60s
 
 function sendToAI() {
     var input = document.getElementById('aiQuestion');
@@ -426,7 +700,7 @@ function callBigModelChatStream(question, loadingId) {
         xhr.open('POST', url, true);
         xhr.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
         xhr.setRequestHeader('Authorization', 'Bearer ' + BIGMODEL_API_KEY);
-        xhr.timeout = 30000; // 30s
+        xhr.timeout = BIGMODEL_STREAM_TIMEOUT_MS; // 流式请求超时
 
         // Replace loading UI with an empty bubble we can stream into
         loadingEl.innerHTML = '<div class="chat-avatar">🤖</div><div class="chat-bubble" id="bubble-' + loadingId + '"></div>';
@@ -481,7 +755,7 @@ function callBigModelChatStream(question, loadingId) {
                     }
                 }
 
-                    setBubbleContent(bubble, bubble._streamText || '');
+                    setBubbleContent(bubble, bubble._streamText || '', true);
                 bubble.scrollTop = bubble.scrollHeight;
             } catch (e) {
                 // ignore parse errors during streaming
@@ -502,7 +776,7 @@ function callBigModelChatStream(question, loadingId) {
                             if (resp.choices[i].message && resp.choices[i].message.content) text += resp.choices[i].message.content;
                         }
                     }
-                    if (text) setBubbleContent(bubble, text);
+                    if (text) setBubbleContent(bubble, text, false);
                         // add regenerate control
                         addRegenControl(loadingEl, question);
                 } catch (e) {
@@ -511,14 +785,35 @@ function callBigModelChatStream(question, loadingId) {
             } else {
                 var msg = getAIErrorMessage(xhr, null);
                 bubble.innerHTML = '<strong>AI 服务调用失败：</strong><br>' + escapeHtml(msg) + '<br><em>已使用本地模拟回答作为回退。</em>';
-                setTimeout(function() { setBubbleContent(bubble, generateMockAIResponse(question)); addRegenControl(loadingEl, question); }, 700);
+                setTimeout(function() { setBubbleContent(bubble, generateMockAIResponse(question), false); addRegenControl(loadingEl, question); }, 700);
             }
         };
 
         xhr.ontimeout = function() {
-            var msg = '请求超时（>30s）。可能原因：网络较差、目标服务响应缓慢或被阻断（CORS/防火墙）。';
-            bubble.innerHTML = '<strong>AI 请求超时：</strong><br>' + escapeHtml(msg) + '<br><em>已使用本地模拟回答作为回退。</em>';
-                setTimeout(function() { setBubbleContent(bubble, generateMockAIResponse(question)); addRegenControl(loadingEl, question); }, 700);
+            try {
+                // 保留已流式输出的内容，不覆盖
+                var existing = bubble._streamText || '';
+                setBubbleContent(bubble, existing, false);
+
+                // 添加超时提醒，但不立刻覆盖回答，提供重新生成按钮
+                var note = document.createElement('div');
+                note.className = 'ai-timeout-note';
+                note.style.marginTop = '8px';
+                note.style.color = 'var(--text-secondary)';
+                note.style.fontSize = '13px';
+                note.innerHTML = '<strong>提示：</strong>AI 响应超过 ' + (BIGMODEL_STREAM_TIMEOUT_MS/1000) + ' 秒，当前连接已中断。你可以点击“重新生成”继续或稍后重试。';
+                // 移除已有提醒再添加
+                var existingNote = loadingEl.querySelector('.ai-timeout-note');
+                if (existingNote) existingNote.parentNode.removeChild(existingNote);
+                loadingEl.appendChild(note);
+
+                // 添加重新生成控制
+                addRegenControl(loadingEl, question);
+            } catch (e) {
+                // 兜底：若发生错误，回退到原来的超时提示行为
+                bubble.innerHTML = '<strong>AI 请求超时：</strong><br>请求超时（>' + (BIGMODEL_STREAM_TIMEOUT_MS/1000) + 's）。<br><em>已使用本地模拟回答作为回退。</em>';
+                setTimeout(function() { setBubbleContent(bubble, generateMockAIResponse(question), false); addRegenControl(loadingEl, question); }, 700);
+            }
         };
 
         var body = {
@@ -534,7 +829,7 @@ function callBigModelChatStream(question, loadingId) {
     } catch (err) {
         var msg = getAIErrorMessage(null, err);
         loadingEl.innerHTML = '<div class="chat-avatar">🤖</div><div class="chat-bubble"><strong>调用 AI 时发生错误：</strong><br>' + escapeHtml(msg) + '<br><em>已使用本地模拟回答作为回退。</em></div>';
-            setTimeout(function() { loadingEl.innerHTML = '<div class="chat-avatar">🤖</div><div class="chat-bubble" id="bubble-' + loadingId + '"></div>'; var b = loadingEl.querySelector('#bubble-' + loadingId); setBubbleContent(b, generateMockAIResponse(question)); addRegenControl(loadingEl, question); }, 700);
+            setTimeout(function() { loadingEl.innerHTML = '<div class="chat-avatar">🤖</div><div class="chat-bubble" id="bubble-' + loadingId + '"></div>'; var b = loadingEl.querySelector('#bubble-' + loadingId); setBubbleContent(b, generateMockAIResponse(question), false); addRegenControl(loadingEl, question); }, 700);
     }
 }
 
@@ -550,7 +845,7 @@ function callBigModelAI(question, loadingId) {
         xhr.open('POST', url, true);
         xhr.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
         xhr.setRequestHeader('Authorization', 'Bearer ' + BIGMODEL_API_KEY);
-        xhr.timeout = 15000; // 15s
+        xhr.timeout = BIGMODEL_REQUEST_TIMEOUT_MS; // 非流式请求超时
 
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== 4) return;
@@ -641,9 +936,12 @@ function callOpenRouterAI(question, loadingId) {
 
 function generateMockAIResponse(question) {
     if (question.indexOf('极限') !== -1 || question.indexOf('lim') !== -1) {
-        return '示例解答：使用重要极限，结果为 3。';
+        return '**求极限问题解析**\n\n我们来求 $\\lim_{x \\to 0} \\frac{\\sin x - x}{x^3}$。\n\n使用泰勒展开：$\\sin x = x - \\frac{x^3}{6} + o(x^3)$，代入得：\n\n$$\\lim_{x \\to 0} \\frac{x - \\frac{x^3}{6} - x}{x^3} = \\lim_{x \\to 0} \\frac{-\\frac{x^3}{6}}{x^3} = -\\frac{1}{6}$$\n\n所以结果为 $-\\frac{1}{6}$。\n\n**关键步骤：**\n- 识别 $\\frac{0}{0}$ 型未定式\n- 使用泰勒公式展开 $\\sin x$\n- 约去高阶无穷小项';
     }
-    return '这是模拟的 AI 回复（演示版）。';
+    if (question.indexOf('积分') !== -1 || question.indexOf('微分') !== -1) {
+        return '**微积分问题解析**\n\n对于定积分 $\\int_0^1 x^2 \\, dx$，我们有：\n\n$$\\int_0^1 x^2 \\, dx = \\left[ \\frac{x^3}{3} \\right]_0^1 = \\frac{1}{3}$$\n\n一般地，幂函数的积分公式为：\n\n$$\\int x^n \\, dx = \\frac{x^{n+1}}{n+1} + C \\quad (n \\neq -1)$$\n\n希望这个解答对你有帮助！';
+    }
+    return '**关于你的问题**\n\n这是一个演示版的模拟回复。在实际使用中，AI 会通过流式输出逐字显示回答，并支持 LaTeX 数学公式渲染，例如：\n\n- 行内公式：$E = mc^2$\n- 块级公式：$$\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}$$\n\n配置好 API 后即可获得真实的 AI 回答。';
 }
 
 // keep the simple mock generator (avoid large template strings)
@@ -658,17 +956,20 @@ function formatAIResponse(text) {
 }
 
 // 将 Markdown（含 LaTeX $..$ / $$..$$）渲染到指定容器，优先使用 MathJax 渲染公式
-function renderMarkdownWithMath(text, container) {
+function renderMarkdownWithMath(text, container, isStreaming) {
     if (!container) return;
     try {
         // Simple Markdown -> HTML (headings, bold, italic, code block, inline code, lists, links)
         var html = String(text || '');
 
-        // Escape HTML first for safety, but keep $...$ and $$...$$ markers
-        // We'll temporarily replace math regions to avoid escaping them
+        // 流式输出时，先不渲染未闭合的数学公式（避免 MathJax 报错）
+        // 将完整的 $$...$$ 和 $...$ 提取为占位符，未闭合的 $ 保留为纯文本
         var mathBlocks = [];
+        // 先匹配完整的块级公式 $$...$$
         html = html.replace(/\$\$([\s\S]+?)\$\$/g, function(m, g1){ mathBlocks.push({type:'d', v:g1}); return '___MATHBLOCK' + (mathBlocks.length-1) + '___'; });
+        // 再匹配完整的行内公式 $...$（非换行、非 $）
         html = html.replace(/\$([^\$\n]+?)\$/g, function(m, g1){ mathBlocks.push({type:'i', v:g1}); return '___MATHBLOCK' + (mathBlocks.length-1) + '___'; });
+        // 流式时，若文本以单独的 $ 结尾（公式未写完），先不处理，保留原样
 
         html = escapeHtml(html);
 
@@ -693,6 +994,11 @@ function renderMarkdownWithMath(text, container) {
             } else {
                 html = html.replace(token, '<span class="math-tex">$' + escapeHtml(mathBlocks[i].v) + '$</span>');
             }
+        }
+
+        // 流式输出时追加光标
+        if (isStreaming) {
+            html += '<span class="stream-cursor"></span>';
         }
 
         container.innerHTML = html;
@@ -733,16 +1039,26 @@ function renderMarkdownWithMath(text, container) {
             }
         }
 
-        typeset();
+        // 流式输出时使用防抖，避免每次 chunk 都重渲染导致闪烁
+        if (isStreaming && window.MathJax && MathJax.typesetPromise) {
+            if (!container._typesetTimer) {
+                container._typesetTimer = setTimeout(function() {
+                    container._typesetTimer = null;
+                    typeset();
+                }, 250);
+            }
+        } else {
+            typeset();
+        }
     } catch (e) {
         container.innerHTML = escapeHtml(String(text || ''));
     }
 }
 
 // Helper to set bubble content using markdown renderer
-function setBubbleContent(bubble, text) {
+function setBubbleContent(bubble, text, isStreaming) {
     if (!bubble) return;
-    renderMarkdownWithMath(text, bubble);
+    renderMarkdownWithMath(text, bubble, isStreaming);
 }
 
 // 添加“重新生成”控制按钮到 AI 消息容器（container 是整个 .chat-message.ai 元素）
@@ -1201,7 +1517,7 @@ function testAiConnection() {
         xhr.open('POST', url, true);
         xhr.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
         xhr.setRequestHeader('Authorization', 'Bearer ' + key);
-        xhr.timeout = 20000;
+        xhr.timeout = BIGMODEL_REQUEST_TIMEOUT_MS;
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== 4) return;
             if (xhr.status >= 200 && xhr.status < 300) {
@@ -1222,12 +1538,13 @@ function testAiConnection() {
 }
 
 function askAiQuick(question) {
-    document.getElementById('aiMainQuestion').value = question;
+    var input = document.getElementById('aiQuestion');
+    if (input) input.value = question;
     sendToMainAI();
 }
 
 function sendToMainAI() {
-    var input = document.getElementById('aiMainQuestion');
+    var input = document.getElementById('aiQuestion');
     var question = (input.value || '').trim();
     if (!question) { alert('请输入你的问题'); return; }
 
@@ -1241,7 +1558,7 @@ function sendToMainAI() {
         return;
     }
 
-    var chatHistory = document.getElementById('aiMainChatHistory');
+    var chatHistory = document.getElementById('aiChatHistory');
     if (!chatHistory) return;
 
     chatHistory.innerHTML += '<div class="chat-message user"><div class="chat-avatar">👤</div><div class="chat-bubble">' + escapeHtml(question) + '</div></div>';
@@ -1268,7 +1585,7 @@ function callCustomAI(url, key, model, question, loadingId, chatHistory) {
         xhr.open('POST', url, true);
         xhr.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
         xhr.setRequestHeader('Authorization', 'Bearer ' + key);
-        xhr.timeout = 60000;
+        xhr.timeout = BIGMODEL_STREAM_TIMEOUT_MS;
 
         var body = {
             model: model,
@@ -1324,7 +1641,7 @@ function callCustomAI(url, key, model, question, loadingId, chatHistory) {
                     }
                     if (appended) bubble._streamText = (bubble._streamText || '') + appended;
                 }
-                if (bubble && bubble._streamText) setBubbleContent(bubble, bubble._streamText);
+                if (bubble && bubble._streamText) setBubbleContent(bubble, bubble._streamText, true);
                 bubble.scrollTop = bubble.scrollHeight;
             } catch (e) {}
         };
@@ -1348,7 +1665,7 @@ function callCustomAI(url, key, model, question, loadingId, chatHistory) {
                         if (text) {
                             loadingEl.innerHTML = '<div class="chat-avatar">🤖</div><div class="chat-bubble" id="bubble-' + loadingId + '"></div>';
                             var b = loadingEl.querySelector('#bubble-' + loadingId);
-                            setBubbleContent(b, text);
+                            setBubbleContent(b, text, false);
                         }
                     } catch (e) {
                         if (!bubble) showError('返回内容无法解析');
@@ -1360,7 +1677,27 @@ function callCustomAI(url, key, model, question, loadingId, chatHistory) {
             }
         };
 
-        xhr.ontimeout = function() { showError('请求超时（>60s），请检查网络或服务可用性'); };
+        xhr.ontimeout = function() {
+            try {
+                if (bubble && bubble._streamText) {
+                    // 保留已流式输出
+                    setBubbleContent(bubble, bubble._streamText, false);
+                    var note = document.createElement('div');
+                    note.className = 'ai-timeout-note';
+                    note.style.marginTop = '8px';
+                    note.style.color = 'var(--text-secondary)';
+                    note.style.fontSize = '13px';
+                    note.innerHTML = '<strong>提示：</strong>AI 响应超过 ' + (BIGMODEL_STREAM_TIMEOUT_MS/1000) + ' 秒，当前连接已中断。可点击“重新生成”继续。';
+                    var existingNote = loadingEl.querySelector('.ai-timeout-note'); if (existingNote) existingNote.parentNode.removeChild(existingNote);
+                    loadingEl.appendChild(note);
+                    addRegenControl(loadingEl, question);
+                } else {
+                    showError('请求超时（>' + (BIGMODEL_STREAM_TIMEOUT_MS/1000) + 's），请检查网络或服务可用性');
+                }
+            } catch (e) {
+                showError('请求超时（>' + (BIGMODEL_STREAM_TIMEOUT_MS/1000) + 's），请检查网络或服务可用性');
+            }
+        };
 
         function fallbackNonStream() {
             try {
@@ -1368,7 +1705,7 @@ function callCustomAI(url, key, model, question, loadingId, chatHistory) {
                 xhr2.open('POST', url, true);
                 xhr2.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
                 xhr2.setRequestHeader('Authorization', 'Bearer ' + key);
-                xhr2.timeout = 60000;
+                xhr2.timeout = BIGMODEL_REQUEST_TIMEOUT_MS;
                 var body2 = JSON.parse(JSON.stringify(body));
                 body2.stream = false;
                 xhr2.onreadystatechange = function() {
@@ -1387,7 +1724,7 @@ function callCustomAI(url, key, model, question, loadingId, chatHistory) {
                             if (text) {
                                 loadingEl.innerHTML = '<div class="chat-avatar">🤖</div><div class="chat-bubble" id="bubble-' + loadingId + '"></div>';
                                 var b = loadingEl.querySelector('#bubble-' + loadingId);
-                                setBubbleContent(b, text);
+                                setBubbleContent(b, text, false);
                                 addRegenControl(loadingEl, question);
                             } else {
                                 showError('服务返回为空（HTTP ' + xhr2.status + '）');
@@ -1414,7 +1751,7 @@ function callCustomAI(url, key, model, question, loadingId, chatHistory) {
 
 // 重新生成（主 AI）
 function regenerateMainAI(question) {
-    var chatHistory = document.getElementById('aiMainChatHistory');
+    var chatHistory = document.getElementById('aiChatHistory');
     if (!chatHistory) return;
     chatHistory.innerHTML += '<div class="chat-message user"><div class="chat-avatar">👤</div><div class="chat-bubble">' + escapeHtml(question) + '</div></div>';
     var loadingId = 'mainai-' + Date.now();
@@ -1450,8 +1787,10 @@ addRegenControl = function(container, question) {
         btn.addEventListener('click', function(e) {
             e.preventDefault();
             btn.disabled = true; btn.style.opacity = '0.6';
-            var isMain = container.closest && container.closest('#aiMainChatHistory');
+            var isMain = container.closest && container.closest('#aiChatHistory');
+            var isGlm = container.closest && container.closest('#glmChatHistory');
             if (isMain) regenerateMainAI(question);
+            else if (isGlm) regenerateGlm(question);
             else regenerateAI(question);
         });
         controls.appendChild(btn);
@@ -1471,4 +1810,52 @@ function typesetMathJax(scope) {
             }).catch(function(e){ console.warn('MathJax typeset error', e); });
         }
     } catch (e) {}
+}
+
+// ===== 首页 GLM 直连 AI 讲题（原可用功能） =====
+function askGlmQuick(question) {
+    var input = document.getElementById('glmQuestion');
+    if (input) input.value = question;
+    sendToGlm();
+}
+
+function sendToGlm() {
+    var input = document.getElementById('glmQuestion');
+    var question = (input && input.value) ? input.value.trim() : '';
+    if (!question) { alert('请输入你的问题'); return; }
+
+    var chatHistory = document.getElementById('glmChatHistory');
+    if (!chatHistory) return;
+
+    chatHistory.innerHTML +=
+        '<div class="chat-message user">' +
+        '<div class="chat-avatar">👤</div>' +
+        '<div class="chat-bubble">' + escapeHtml(question) + '</div>' +
+        '</div>';
+
+    var loadingId = 'glm-' + Date.now();
+    chatHistory.innerHTML +=
+        '<div class="chat-message ai" id="' + loadingId + '">' +
+        '<div class="chat-avatar">🤖</div>' +
+        '<div class="chat-loading">' +
+        '<div class="dot-flash"></div><div class="dot-flash"></div><div class="dot-flash"></div>' +
+        '<span>AI 正在思考中...</span>' +
+        '</div></div>';
+
+    if (input) input.value = '';
+    chatHistory.scrollTop = chatHistory.scrollHeight;
+
+    // 复用原有 GLM 流式调用（callBigModelChatStream 已内置回退）
+    callBigModelChatStream(question, loadingId);
+}
+
+// GLM 讲题的重新生成：复用 regenerateAI（其内部调用 callBigModelChatStream）
+function regenerateGlm(question) {
+    var chatHistory = document.getElementById('glmChatHistory');
+    if (!chatHistory) return;
+    chatHistory.innerHTML += '<div class="chat-message user"><div class="chat-avatar">👤</div><div class="chat-bubble">' + escapeHtml(question) + '</div></div>';
+    var loadingId = 'glm-' + Date.now();
+    chatHistory.innerHTML += '<div class="chat-message ai" id="' + loadingId + '"><div class="chat-avatar">🤖</div><div class="chat-loading"><div class="dot-flash"></div><div class="dot-flash"></div><div class="dot-flash"></div><span>AI 正在思考中...</span></div></div>';
+    chatHistory.scrollTop = chatHistory.scrollHeight;
+    callBigModelChatStream(question, loadingId);
 }
