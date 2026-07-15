@@ -17,6 +17,9 @@
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="mathjax-script" async></script>
 </head>
 <body>
+    <!-- 跳过导航链接（无障碍功能） -->
+    <a href="#main-content" class="skip-to-content" tabindex="0">跳过导航直接进入主要内容</a>
+    
     <!-- 顶部导航栏 -->
     <nav class="top-nav">
         <div class="nav-brand">
@@ -26,17 +29,17 @@
                 <span class="brand-subtitle">综合学习规划平台</span>
             </div>
         </div>
-        <div class="nav-tabs" id="navTabs">
-            <button class="nav-tab active" data-tab="resources">📚 学习资源</button>
-            <button class="nav-tab" data-tab="path">🗺️ 学习路径</button>
-            <button class="nav-tab" data-tab="projects">🧪 检验项目</button>
-            <button class="nav-tab" data-tab="portfolio">🎨 我的作品集</button>
-            <button class="nav-tab" data-tab="about">👤 关于我</button>
-            <button class="nav-tab" data-tab="ai">🤖 AI 助手</button>
+        <div class="nav-tabs" id="navTabs" role="tablist" aria-label="主导航">
+            <button class="nav-tab active" data-tab="resources" role="tab" aria-selected="true" aria-controls="resources-panel" id="resources-tab">📚 学习资源</button>
+            <button class="nav-tab" data-tab="path" role="tab" aria-selected="false" aria-controls="path-panel" id="path-tab">🗺️ 学习路径</button>
+            <button class="nav-tab" data-tab="projects" role="tab" aria-selected="false" aria-controls="projects-panel" id="projects-tab">🧪 检验项目</button>
+            <button class="nav-tab" data-tab="portfolio" role="tab" aria-selected="false" aria-controls="portfolio-panel" id="portfolio-tab">🎨 我的作品集</button>
+            <button class="nav-tab" data-tab="about" role="tab" aria-selected="false" aria-controls="about-panel" id="about-tab">👤 关于我</button>
+            <button class="nav-tab" data-tab="ai" role="tab" aria-selected="false" aria-controls="ai-panel" id="ai-tab">🤖 AI 助手</button>
         </div>
         <div class="nav-user">
-            <div class="global-progress" title="总体学习进度">
-                <span class="gp-label">总进度</span>
+            <div class="global-progress" title="总体学习进度" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-labelledby="globalProgressLabel">
+                <span class="gp-label" id="globalProgressLabel">总进度</span>
                 <div class="gp-bar"><div class="gp-fill" id="globalProgressFill"></div></div>
                 <span class="gp-num" id="globalProgressNum">0%</span>
             </div>
@@ -44,22 +47,22 @@
     </nav>
 
     <!-- 内容区域 -->
-    <main class="content-area">
+    <main class="content-area" id="main-content" role="main">
 
         <!-- ============ 板块1: 学习资源 ============ -->
-        <section id="resources" class="tab-panel active">
+        <section id="resources" class="tab-panel active" role="tabpanel" aria-labelledby="resources-tab" tabindex="0">
             <div class="panel-header">
                 <h2>📚 学习资源</h2>
                 <p>精选微电子 / 硬件 / 编程 / 数学方向的高质量资料，按类别整理</p>
             </div>
-            <div class="resource-filter" id="resourceFilter">
-                <button class="rf-btn active" data-cat="all">全部</button>
-                <button class="rf-btn" data-cat="programming">编程与开发</button>
-                <button class="rf-btn" data-cat="hardware">硬件与电子</button>
-                <button class="rf-btn" data-cat="math">数学与理论</button>
-                <button class="rf-btn" data-cat="design">动画与设计</button>
-                <button class="rf-btn" data-cat="language">语言学习</button>
-                <button class="rf-btn" data-cat="tools">职业技能与工具</button>
+            <div class="resource-filter" id="resourceFilter" role="group" aria-label="资源分类筛选">
+                <button class="rf-btn active" data-cat="all" aria-pressed="true">全部</button>
+                <button class="rf-btn" data-cat="programming" aria-pressed="false">编程与开发</button>
+                <button class="rf-btn" data-cat="hardware" aria-pressed="false">硬件与电子</button>
+                <button class="rf-btn" data-cat="math" aria-pressed="false">数学与理论</button>
+                <button class="rf-btn" data-cat="design" aria-pressed="false">动画与设计</button>
+                <button class="rf-btn" data-cat="language" aria-pressed="false">语言学习</button>
+                <button class="rf-btn" data-cat="tools" aria-pressed="false">职业技能与工具</button>
             </div>
             <div class="resource-grid" id="resourceGrid"><!-- 动态生成 --></div>
 
@@ -70,19 +73,20 @@
                     <p>输入任意题目，使用内置 GLM 模型直接讲解，无需额外配置</p>
                 </div>
                 <div class="quick-questions">
-                    <div class="quick-tags">
-                        <button onclick="askGlmQuick('请详细讲解洛必达法则的使用条件和注意事项，并举例说明')">洛必达法则怎么用？</button>
-                        <button onclick="askGlmQuick('请讲解分部积分法的口诀，反对幂指三是什么意思，并举例')">分部积分口诀？</button>
-                        <button onclick="askGlmQuick('请总结求极限的所有方法：定义法、运算法则、两个重要极限、等价无穷小、洛必达法则、泰勒公式')">求极限有哪些方法？</button>
-                        <button onclick="askGlmQuick('请讲解泰勒公式在求极限中的应用，并给出例题')">泰勒公式怎么用？</button>
-                        <button onclick="askGlmQuick('请总结定积分的几何应用：平面图形面积、旋转体体积、曲线弧长')">定积分几何应用？</button>
-                        <button onclick="askGlmQuick('请讲解二阶常系数线性微分方程的通解求法，包括齐次和非齐次')">微分方程怎么解？</button>
+                    <div class="quick-tags" role="group" aria-label="数学问题快速提问">
+                        <button onclick="askGlmQuick('请详细讲解洛必达法则的使用条件和注意事项，并举例说明')" aria-label="询问洛必达法则使用方法和示例">洛必达法则怎么用？</button>
+                        <button onclick="askGlmQuick('请讲解分部积分法的口诀，反对幂指三是什么意思，并举例')" aria-label="询问分部积分法口诀和示例">分部积分口诀？</button>
+                        <button onclick="askGlmQuick('请总结求极限的所有方法：定义法、运算法则、两个重要极限、等价无穷小、洛必达法则、泰勒公式')" aria-label="询问求极限的所有方法">求极限有哪些方法？</button>
+                        <button onclick="askGlmQuick('请讲解泰勒公式在求极限中的应用，并给出例题')" aria-label="询问泰勒公式在求极限中的应用">泰勒公式怎么用？</button>
+                        <button onclick="askGlmQuick('请总结定积分的几何应用：平面图形面积、旋转体体积、曲线弧长')" aria-label="询问定积分的几何应用">定积分几何应用？</button>
+                        <button onclick="askGlmQuick('请讲解二阶常系数线性微分方程的通解求法，包括齐次和非齐次')" aria-label="询问二阶常系数线性微分方程解法">微分方程怎么解？</button>
                     </div>
                 </div>
                 <div class="ai-input-area">
-                    <textarea id="glmQuestion" placeholder="输入你的题目或问题，比如：求极限 lim(x→0) (sinx - x)/x³..." rows="4"></textarea>
+                    <label for="glmQuestion" class="sr-only">GLM问题输入框</label>
+                    <textarea id="glmQuestion" placeholder="输入你的题目或问题，比如：求极限 lim(x→0) (sinx - x)/x³..." rows="4" aria-label="输入数学题目或问题"></textarea>
                     <div class="ai-input-actions">
-                        <button class="btn-send" onclick="sendToGlm()">🚀 发送提问</button>
+                        <button class="btn-send" onclick="sendToGlm()" aria-label="发送问题给GLM助手">🚀 发送提问</button>
                     </div>
                 </div>
                 <div class="ai-chat-history" id="glmChatHistory"><!-- 对话记录 --></div>
@@ -90,7 +94,7 @@
         </section>
 
         <!-- ============ 板块2: 学习路径 ============ -->
-        <section id="path" class="tab-panel">
+        <section id="path" class="tab-panel" role="tabpanel" aria-labelledby="path-tab" tabindex="0" hidden>
             <div class="panel-header">
                 <h2>🗺️ 学习路径</h2>
                 <p>面向微电子专业 · 技术提升 · 竞赛准备 · 考研 的分级分层规划</p>
@@ -144,7 +148,7 @@
         </section>
 
         <!-- ============ 板块3: 检验项目 ============ -->
-        <section id="projects" class="tab-panel">
+        <section id="projects" class="tab-panel" role="tabpanel" aria-labelledby="projects-tab" tabindex="0" hidden>
             <div class="panel-header">
                 <h2>🧪 检验项目</h2>
                 <p>通过实际项目检验学习成果，勾选完成项会自动更新总进度</p>
@@ -158,7 +162,7 @@
         </section>
 
         <!-- ============ 板块4: 我的作品集 ============ -->
-        <section id="portfolio" class="tab-panel">
+        <section id="portfolio" class="tab-panel" role="tabpanel" aria-labelledby="portfolio-tab" tabindex="0" hidden>
             <div class="panel-header">
                 <h2>🎨 我的作品集</h2>
                 <p>记录我做过的课程设计、竞赛作品与开源项目</p>
@@ -167,7 +171,7 @@
         </section>
 
         <!-- ============ 板块5: 关于我 ============ -->
-        <section id="about" class="tab-panel">
+        <section id="about" class="tab-panel" role="tabpanel" aria-labelledby="about-tab" tabindex="0" hidden>
             <div class="panel-header">
                 <h2>👤 关于我</h2>
                 <p>微电子专业学生 · 热爱硬件与编程 · 持续学习中</p>
@@ -203,7 +207,7 @@
         </section>
 
         <!-- ============ 板块6: AI 助手 ============ -->
-        <section id="ai" class="tab-panel">
+        <section id="ai" class="tab-panel" role="tabpanel" aria-labelledby="ai-tab" tabindex="0" hidden>
             <div class="panel-header">
                 <h2>🤖 AI 学习助手</h2>
                 <p>接入你自己的 AI 模型，专注专业技术与编程问题答疑</p>
@@ -254,22 +258,23 @@
 
                 <div class="quick-questions">
                     <h4>🔥 常用提问</h4>
-                    <div class="quick-tags">
-                        <button onclick="askAiQuick('请讲解 STM32 定时器 PWM 输出的配置步骤')">STM32 PWM 配置？</button>
-                        <button onclick="askAiQuick('请对比 FPGA 和单片机的适用场景')">FPGA vs 单片机？</button>
-                        <button onclick="askAiQuick('请讲解运算放大器虚短虚断原理并举例')">运放虚短虚断？</button>
-                        <button onclick="askAiQuick('请总结 C 语言指针的常见用法和易错点')">C 语言指针？</button>
+                    <div class="quick-tags" role="group" aria-label="常用AI提问">
+                        <button onclick="askAiQuick('请讲解 STM32 定时器 PWM 输出的配置步骤')" aria-label="询问STM32 PWM定时器配置步骤">STM32 PWM 配置？</button>
+                        <button onclick="askAiQuick('请对比 FPGA 和单片机的适用场景')" aria-label="比较FPGA和单片机的适用场景">FPGA vs 单片机？</button>
+                        <button onclick="askAiQuick('请讲解运算放大器虚短虚断原理并举例')" aria-label="讲解运算放大器虚短虚断原理">运放虚短虚断？</button>
+                        <button onclick="askAiQuick('请总结 C 语言指针的常见用法和易错点')" aria-label="总结C语言指针用法和常见错误">C 语言指针？</button>
                     </div>
                 </div>
 
                 <div class="ai-input-area">
-                    <textarea id="aiQuestion" placeholder="输入你的专业或编程问题，比如：如何用 Verilog 实现流水灯..." rows="4"></textarea>
+                    <label for="aiQuestion" class="sr-only">AI提问输入框</label>
+                    <textarea id="aiQuestion" placeholder="输入你的专业或编程问题，比如：如何用 Verilog 实现流水灯..." rows="4" aria-label="输入你的专业或编程问题"></textarea>
                     <div class="ai-input-actions">
-                        <button class="btn-send" onclick="sendToMainAI()">🚀 发送提问</button>
+                        <button class="btn-send" onclick="sendToMainAI()" aria-label="发送问题给AI助手">🚀 发送提问</button>
                     </div>
                 </div>
 
-                <div class="ai-chat-history" id="aiChatHistory"><!-- 对话记录 --></div>
+                <div class="ai-chat-history" id="aiChatHistory" aria-live="polite" aria-atomic="false" aria-relevant="additions text"><!-- 对话记录 --></div>
             </div>
         </section>
 
@@ -283,5 +288,11 @@
     <!-- 直接按顺序加载本地脚本（保证函数可用） -->
     <script src="js/data.js"></script>
     <script src="js/app.js"></script>
+    <!-- 设备特性检测服务 -->
+    <script src="js/device-detector.js"></script>
+    <!-- 键盘导航系统 -->
+    <script src="js/keyboard-navigation.js"></script>
+    <!-- 对比度检测工具（开发模式使用） -->
+    <script src="js/contrast-utils.js"></script>
 </body>
 </html>

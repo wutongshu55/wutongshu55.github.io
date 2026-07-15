@@ -1391,7 +1391,6 @@ function renderLearningPath() {
     for (var i = 0; i < learningPath.length; i++) {
         var stage = learningPath[i];
         html += '<div class="path-stage">';
-        html += '<div class="path-node">' + (i + 1) + '</div>';
         html += '<div class="path-content">';
         html += '<div class="path-stage-title">' + stage.stage + '</div>';
         html += '<div class="path-stage-period">🕒 ' + stage.period + '</div>';
