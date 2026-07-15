@@ -1478,6 +1478,530 @@ body {
     }
 }
 
+/* ===== 高等数学子导航 ===== */
+.math-subnav {
+    display: flex;
+    gap: 6px;
+    background: var(--card-bg);
+    padding: 8px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.sub-tab {
+    flex: 1;
+    min-width: 120px;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.25s;
+    white-space: nowrap;
+}
+
+.sub-tab:hover {
+    background: #eef4ff;
+    color: var(--primary);
+}
+
+.sub-tab.active {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(26, 95, 180, 0.25);
+}
+
+.sub-panel {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.sub-panel.active {
+    display: block;
+}
+
+/* ===== 学习规划：分级原则 ===== */
+.plan-principle {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+}
+
+.plan-principle h3 {
+    margin-bottom: 16px;
+    color: var(--primary-dark);
+    font-size: 16px;
+}
+
+.principle-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.principle-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    border-left: 4px solid var(--border);
+}
+
+.principle-card.lvl3 { background: #fff3e0; border-left-color: #e65100; }
+.principle-card.lvl2 { background: #e3f2fd; border-left-color: #1565c0; }
+.principle-card.lvl1 { background: #f3e5f5; border-left-color: #7b1fa2; }
+
+.lvl-badge {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.principle-card strong {
+    display: block;
+    font-size: 14px;
+    color: var(--text);
+}
+
+.principle-card p {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+}
+
+/* ===== 学习规划：分区 ===== */
+.plan-section {
+    margin-bottom: 28px;
+}
+
+.plan-section > h3 {
+    font-size: 17px;
+    color: var(--primary-dark);
+    margin-bottom: 14px;
+    padding-left: 12px;
+    border-left: 4px solid var(--primary);
+}
+
+/* 分级分层规划卡片 */
+.grade-block {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+
+.grade-header {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+}
+
+.grade-block.lvl3 .grade-header { background: linear-gradient(135deg, #e66100 0%, #c2410c 100%); }
+.grade-block.lvl2 .grade-header { background: linear-gradient(135deg, #1a5fb4 0%, #0d3b7a 100%); }
+.grade-block.lvl1 .grade-header { background: linear-gradient(135deg, #c061cb 0%, #8e44ad 100%); }
+
+.grade-title {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.grade-stars {
+    font-size: 14px;
+}
+
+.grade-desc {
+    margin-left: auto;
+    font-size: 12px;
+    opacity: 0.9;
+}
+
+.grade-groups {
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+}
+
+.grade-group {
+    background: #f8fafc;
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    border: 1px solid var(--border);
+}
+
+.grade-group h4 {
+    font-size: 14px;
+    color: var(--primary-dark);
+    margin-bottom: 10px;
+}
+
+.grade-item {
+    padding: 10px 12px;
+    background: white;
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+}
+
+.grade-item:last-child { margin-bottom: 0; }
+
+.grade-item-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.grade-item-name {
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.grade-item-stars {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--accent);
+}
+
+.grade-item-goal {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    line-height: 1.5;
+}
+
+.grade-item-time {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--secondary);
+    background: #e8f5e9;
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+/* 课程之外必须关注的 */
+.extra-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+}
+
+.extra-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    border-top: 3px solid var(--accent);
+}
+
+.extra-card h4 {
+    font-size: 15px;
+    color: var(--primary-dark);
+    margin-bottom: 12px;
+}
+
+.extra-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 13px;
+}
+
+.extra-item:last-child { border-bottom: none; }
+
+.extra-item-name {
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.extra-item-stars {
+    color: var(--accent);
+    font-size: 12px;
+}
+
+.extra-item-desc {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+/* 学习路径图 */
+.path-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.path-stage {
+    display: flex;
+    gap: 16px;
+    position: relative;
+    padding-bottom: 20px;
+}
+
+.path-stage:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 40px;
+    bottom: 0;
+    width: 2px;
+    background: var(--border);
+}
+
+.path-node {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    flex-shrink: 0;
+    z-index: 1;
+}
+
+.path-content {
+    flex: 1;
+    background: var(--card-bg);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+}
+
+.path-stage-title {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--primary-dark);
+}
+
+.path-stage-period {
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 8px;
+}
+
+.path-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.path-chip {
+    font-size: 12px;
+    background: #eef4ff;
+    color: var(--primary);
+    padding: 4px 10px;
+    border-radius: 12px;
+}
+
+/* 时间安排 */
+.schedule-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.sched-tab {
+    padding: 9px 16px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+}
+
+.sched-tab:hover {
+    background: #eef4ff;
+}
+
+.sched-tab.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    font-weight: 600;
+}
+
+.schedule-table {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.schedule-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.schedule-row:last-child { border-bottom: none; }
+.schedule-row:nth-child(even) { background: #f8fafc; }
+
+.schedule-time {
+    width: 130px;
+    flex-shrink: 0;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--primary);
+}
+
+.schedule-content {
+    flex: 1;
+    font-size: 13px;
+}
+
+.schedule-duration, .schedule-desc {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: #eef4ff;
+    padding: 2px 10px;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+/* 规划提示 */
+.plan-tip {
+    background: linear-gradient(135deg, #fff8e1 0%, #fff3e0 100%);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #5d4037;
+}
+
+/* 课程总览 */
+.courses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+}
+
+.course-cat-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.course-cat-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+}
+
+.course-cat-header {
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+}
+
+.course-cat-icon {
+    font-size: 22px;
+}
+
+.course-cat-name {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.course-cat-count {
+    margin-left: auto;
+    font-size: 12px;
+    background: rgba(255,255,255,0.25);
+    padding: 2px 10px;
+    border-radius: 12px;
+}
+
+.course-list {
+    padding: 12px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.course-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    background: #f8fafc;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    transition: background 0.2s;
+}
+
+.course-item:hover {
+    background: #eef4ff;
+}
+
+.course-item-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    flex-shrink: 0;
+}
+
+.course-item-name {
+    font-weight: 600;
+}
+
+.course-item-desc {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-align: right;
+}
+
+/* 响应式补充 */
+@media (max-width: 768px) {
+    .principle-grid {
+        grid-template-columns: 1fr;
+    }
+    .grade-groups, .extra-grid, .courses-grid {
+        grid-template-columns: 1fr;
+    }
+    .schedule-time {
+        width: 100px;
+        font-size: 12px;
+    }
+    .schedule-row {
+        flex-wrap: wrap;
+    }
+    .schedule-duration, .schedule-desc {
+        margin-left: 0;
+    }
+}
+
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -1504,6 +2028,103 @@ body {
 
 .modal-overlay { display: none; }
 .modal-overlay.show { display: flex; }
+
+/* ===== AI 学习助手：模型设置 ===== */
+.ai-settings-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 22px;
+    overflow: hidden;
+}
+
+.ai-settings-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.ai-settings-head h3 {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.btn-link {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-link:hover {
+    background: rgba(255,255,255,0.35);
+}
+
+.ai-settings-body {
+    padding: 18px 20px;
+}
+
+.ai-settings-body.collapsed {
+    display: none;
+}
+
+.ai-settings-tip {
+    background: #fff8e1;
+    border-left: 4px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: #5d4037;
+    margin-bottom: 16px;
+    line-height: 1.6;
+}
+
+.ai-settings-body .form-group {
+    margin-bottom: 14px;
+}
+
+.ai-settings-body .form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.ai-settings-body .form-group input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    transition: border-color 0.2s;
+}
+
+.ai-settings-body .form-group input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.ai-settings-status {
+    font-size: 12px;
+    margin-left: 10px;
+}
+
+.ai-settings-status.ok { color: var(--secondary); }
+.ai-settings-status.err { color: var(--danger); }
+
+/* 主 AI 对话区（与高数 AI 共用样式，这里补充间距） */
+#ai .ai-container {
+    margin-top: 4px;
+}
 
 .btn-login, .btn-submit, .btn-quick { cursor: pointer; }
 

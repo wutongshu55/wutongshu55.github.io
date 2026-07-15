@@ -3,26 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>天津科技大学 - 高等数学学习中心</title>
+    <title>天津科技大学 - 综合学习规划平台</title>
     <link rel="stylesheet" href="css/style.css">
+    <!-- MathJax 用于渲染 LaTeX 公式 -->
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+            svg: { fontCache: 'global' },
+            startup: { typeset: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="mathjax-script" async></script>
     <!-- 简化前端：移除外部 polyfill 依赖，直接加载本地脚本 -->
 </head>
 <body>
-    <!-- 兼容性提示（可在需要时启用） -->
     <!-- 顶部导航栏 -->
     <nav class="top-nav">
         <div class="nav-brand">
             <div class="logo">TUST</div>
             <div class="brand-text">
                 <span class="brand-title">天津科技大学</span>
-                <span class="brand-subtitle">高等数学学习中心</span>
+                <span class="brand-subtitle">综合学习规划平台</span>
             </div>
         </div>
         <div class="nav-tabs">
-            <button class="nav-tab active" data-tab="knowledge">📚 知识点讲解</button>
-            <button class="nav-tab" data-tab="practice">✏️ 题库练习</button>
-            <button class="nav-tab" data-tab="ai-tutor">🤖 AI 智能讲题</button>
-            <button class="nav-tab" data-tab="exam">📝 期末模拟</button>
+            <button class="nav-tab active" data-tab="planning">📊 学习规划</button>
+            <button class="nav-tab" data-tab="math">📐 高等数学</button>
+            <button class="nav-tab" data-tab="courses">🗂️ 课程总览</button>
+            <button class="nav-tab" data-tab="ai">🤖 AI 学习助手</button>
         </div>
         <div class="nav-user">
             <div class="login-status" id="loginStatus">
@@ -37,76 +45,138 @@
     <!-- 内容区域 -->
     <main class="content-area">
 
-        <!-- 板块1: 知识点讲解 -->
-        <section id="knowledge" class="tab-panel active">
+        <!-- ============ 板块1: 学习规划总览 ============ -->
+        <section id="planning" class="tab-panel active">
             <div class="panel-header">
-                <h2>📚 知识点体系</h2>
-                <p>天津科技大学高等数学（上/下）完整知识框架</p>
-            </div>
-            <div class="knowledge-tree" id="knowledgeTree">
-                <!-- 动态生成 -->
+                <h2>📊 学习规划总览</h2>
+                <p>面向微电子专业 · 技术提升 · 竞赛准备 · 考研 的分级分层学习规划</p>
             </div>
 
-            <!-- 知识点详情弹窗 -->
-            <div id="topicModal" class="modal-overlay" onclick="closeModal(event)">
-                <div class="modal-content" onclick="event.stopPropagation()">
-                    <div class="modal-header">
-                        <h3 id="modalTitle">知识点标题</h3>
-                        <button class="modal-close" onclick="closeModal()">✕</button>
+            <!-- 分级原则 -->
+            <div class="plan-principle">
+                <h3>🎯 总体分级原则</h3>
+                <div class="principle-grid">
+                    <div class="principle-card lvl3">
+                        <span class="lvl-badge">⭐⭐⭐</span>
+                        <div><strong>核心必修</strong><p>与专业方向、竞赛、考研直接相关，必须掌握</p></div>
                     </div>
-                    <div class="modal-body" id="modalBody">
-                        <!-- 动态内容 -->
+                    <div class="principle-card lvl2">
+                        <span class="lvl-badge">⭐⭐</span>
+                        <div><strong>重点强化</strong><p>重要但可稍后深入，或作为工具使用</p></div>
+                    </div>
+                    <div class="principle-card lvl1">
+                        <span class="lvl-badge">⭐</span>
+                        <div><strong>兴趣拓展</strong><p>开阔视野，有空再学，不强制</p></div>
                     </div>
                 </div>
+            </div>
+
+            <!-- 分级分层详细规划 -->
+            <div class="plan-section">
+                <h3>📋 分级分层详细规划</h3>
+                <div id="gradedPlanContainer"><!-- 动态生成 --></div>
+            </div>
+
+            <!-- 课程之外必须关注的 -->
+            <div class="plan-section">
+                <h3>🧭 课程之外但必须关注的</h3>
+                <div id="extraFocusContainer"><!-- 动态生成 --></div>
+            </div>
+
+            <!-- 学习路径图 -->
+            <div class="plan-section">
+                <h3>🗺️ 学习路径图</h3>
+                <div class="path-flow" id="learningPathContainer"><!-- 动态生成 --></div>
+            </div>
+
+            <!-- 时间安排 -->
+            <div class="plan-section">
+                <h3>⏰ 时间安排建议</h3>
+                <div class="schedule-tabs">
+                    <button class="sched-tab active" data-sched="semester">📅 学期中（每周）</button>
+                    <button class="sched-tab" data-sched="holiday">🏖️ 寒暑假（集中突破）</button>
+                    <button class="sched-tab" data-sched="daily">📆 日计划模板</button>
+                </div>
+                <div id="scheduleContainer"><!-- 动态生成 --></div>
+            </div>
+
+            <div class="plan-tip">
+                💡 <strong>最后提醒：</strong>你不可能同时学好所有东西。聚焦核心，其他先放一放。每周日晚上花 10 分钟复盘本周学了什么、下周要攻什么——保持方向感比埋头苦干更重要。进度慢一点没关系，只要方向对，持续走就一定能到达。
             </div>
         </section>
 
-        <!-- 板块2: 题库练习 -->
-        <section id="practice" class="tab-panel">
-            <div class="panel-header">
-                <h2>✏️ 题库练习</h2>
-                <p>精选天津科技大学历年真题与经典例题</p>
+        <!-- ============ 板块2: 高等数学中心（含内部子标签） ============ -->
+        <section id="math" class="tab-panel">
+            <div class="math-subnav">
+                <button class="sub-tab active" data-sub="knowledge">📚 知识点讲解</button>
+                <button class="sub-tab" data-sub="practice">✏️ 题库练习</button>
+                <button class="sub-tab" data-sub="ai-tutor">🤖 AI 智能讲题</button>
+                <button class="sub-tab" data-sub="exam">📝 期末模拟</button>
             </div>
-            <div class="practice-container">
-                <div class="filter-bar">
-                    <select id="chapterFilter" onchange="filterProblems()">
-                        <option value="all">全部章节</option>
-                        <option value="ch1">第一章：函数与极限</option>
-                        <option value="ch2">第二章：导数与微分</option>
-                        <option value="ch3">第三章：微分中值定理</option>
-                        <option value="ch4">第四章：不定积分</option>
-                        <option value="ch5">第五章：定积分</option>
-                        <option value="ch6">第六章：微分方程</option>
-                    </select>
-                    <select id="diffFilter" onchange="filterProblems()">
-                        <option value="all">全部难度</option>
-                        <option value="easy">基础题</option>
-                        <option value="medium">中等题</option>
-                        <option value="hard">难题</option>
-                    </select>
-                    <select id="typeFilter" onchange="filterProblems()">
-                        <option value="all">全部题型</option>
-                        <option value="limit">求极限</option>
-                        <option value="derivative">求导数</option>
-                        <option value="integral">求积分</option>
-                        <option value="proof">证明题</option>
-                        <option value="application">应用题</option>
-                    </select>
-                </div>
 
-                <div class="problems-list" id="problemsList">
-                    <!-- 动态生成 -->
+            <!-- 子板块: 知识点讲解 -->
+            <div id="knowledge" class="sub-panel active">
+                <div class="panel-header">
+                    <h2>📚 知识点体系</h2>
+                    <p>天津科技大学高等数学（上/下）完整知识框架</p>
+                </div>
+                <div class="knowledge-tree" id="knowledgeTree"><!-- 动态生成 --></div>
+
+                <div id="topicModal" class="modal-overlay" onclick="closeModal(event)">
+                    <div class="modal-content" onclick="event.stopPropagation()">
+                        <div class="modal-header">
+                            <h3 id="modalTitle">知识点标题</h3>
+                            <button class="modal-close" onclick="closeModal()">✕</button>
+                        </div>
+                        <div class="modal-body" id="modalBody"><!-- 动态内容 --></div>
+                    </div>
                 </div>
             </div>
-        </section>
 
-        <!-- 板块3: AI 智能讲题 -->
-        <section id="ai-tutor" class="tab-panel">
-            <div class="panel-header">
-                <h2>🤖 AI 智能讲题</h2>
-                <p>输入任意高数题目，AI 为你个性化讲解</p>
+            <!-- 子板块: 题库练习 -->
+            <div id="practice" class="sub-panel">
+                <div class="panel-header">
+                    <h2>✏️ 题库练习</h2>
+                    <p>精选天津科技大学历年真题与经典例题</p>
+                </div>
+                <div class="practice-container">
+                    <div class="filter-bar">
+                        <select id="chapterFilter" onchange="filterProblems()">
+                            <option value="all">全部章节</option>
+                            <option value="ch1">第一章：函数与极限</option>
+                            <option value="ch2">第二章：导数与微分</option>
+                            <option value="ch3">第三章：微分中值定理</option>
+                            <option value="ch4">第四章：不定积分</option>
+                            <option value="ch5">第五章：定积分</option>
+                            <option value="ch6">第六章：微分方程</option>
+                        </select>
+                        <select id="diffFilter" onchange="filterProblems()">
+                            <option value="all">全部难度</option>
+                            <option value="easy">基础题</option>
+                            <option value="medium">中等题</option>
+                            <option value="hard">难题</option>
+                        </select>
+                        <select id="typeFilter" onchange="filterProblems()">
+                            <option value="all">全部题型</option>
+                            <option value="limit">求极限</option>
+                            <option value="derivative">求导数</option>
+                            <option value="integral">求积分</option>
+                            <option value="proof">证明题</option>
+                            <option value="application">应用题</option>
+                        </select>
+                    </div>
+
+                    <div class="problems-list" id="problemsList"><!-- 动态生成 --></div>
+                </div>
             </div>
-            <div class="ai-container">
+
+            <!-- 子板块: AI 智能讲题 -->
+            <div id="ai-tutor" class="sub-panel">
+                <div class="panel-header">
+                    <h2>🤖 AI 智能讲题</h2>
+                    <p>输入任意高数题目，AI 为你个性化讲解</p>
+                </div>
+                <div class="ai-container">
                 <div class="ai-welcome">
                     <div class="ai-avatar">🤖</div>
                     <div class="ai-intro">
@@ -145,15 +215,14 @@
                     <!-- 对话记录 -->
                 </div>
             </div>
-        </section>
 
-        <!-- 板块4: 期末模拟 -->
-        <section id="exam" class="tab-panel">
-            <div class="panel-header">
-                <h2>📝 期末模拟考试</h2>
-                <p>天津科技大学高等数学期末模拟（120分钟 · 100分）</p>
-            </div>
-            <div class="exam-container">
+            <!-- 子板块: 期末模拟 -->
+            <div id="exam" class="sub-panel">
+                <div class="panel-header">
+                    <h2>📝 期末模拟考试</h2>
+                    <p>天津科技大学高等数学期末模拟（120分钟 · 100分）</p>
+                </div>
+                <div class="exam-container">
                 <div class="exam-setup" id="examSetup">
                     <div class="exam-card">
                         <h3>📋 模拟考试设置</h3>
@@ -266,6 +335,92 @@
             </div>
         </section>
 
+        <!-- ============ 板块3: 课程总览 ============ -->
+        <section id="courses" class="tab-panel">
+            <div class="panel-header">
+                <h2>🗂️ 课程总览</h2>
+                <p>根据图片课程内容整理的全部课程，分为 7 大类</p>
+            </div>
+            <div class="courses-grid" id="coursesGrid"><!-- 动态生成 --></div>
+        </section>
+
+        <!-- ============ 板块4: AI 学习助手 ============ -->
+        <section id="ai" class="tab-panel">
+            <div class="panel-header">
+                <h2>🤖 AI 学习助手</h2>
+                <p>接入你自己的 AI 模型，专注专业技术与编程问题答疑</p>
+            </div>
+
+            <!-- 模型设置 -->
+            <div class="ai-settings-card" id="aiSettingsCard">
+                <div class="ai-settings-head">
+                    <h3>⚙️ 模型设置</h3>
+                    <button class="btn-link" onclick="toggleAiSettings()">展开/收起</button>
+                </div>
+                <div class="ai-settings-body" id="aiSettingsBody">
+                    <div class="ai-settings-tip">
+                        💡 填入你的 AI 模型信息后即可使用。配置会保存在本地浏览器（localStorage），不会上传。
+                    </div>
+                    <div class="form-group">
+                        <label>API 地址（Base URL）：</label>
+                        <input type="text" id="aiApiUrl" placeholder="例如：https://open.bigmodel.cn/api/paas/v4/chat/completions">
+                    </div>
+                    <div class="form-group">
+                        <label>API Key：</label>
+                        <input type="password" id="aiApiKey" placeholder="你的 API Key">
+                    </div>
+                    <div class="form-group">
+                        <label>模型名称：</label>
+                        <input type="text" id="aiModelName" placeholder="例如：glm-4.5-air / gpt-4o / deepseek-chat">
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn-submit" onclick="saveAiSettings()">💾 保存设置</button>
+                        <button class="btn-quick" onclick="testAiConnection()">🔌 测试连接</button>
+                        <span id="aiSettingsStatus" class="ai-settings-status"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 对话区 -->
+            <div class="ai-container">
+                <div class="ai-welcome">
+                    <div class="ai-avatar">🤖</div>
+                    <div class="ai-intro">
+                        <h3>你好！我是你的 AI 学习助手</h3>
+                        <ul>
+                            <li>🔧 解答微电子 / 硬件 / 嵌入式专业技术问题</li>
+                            <li>💻 辅助编程：C / C++ / Python / 单片机代码</li>
+                            <li>📐 讲解高数、线代、概率论等课程难点</li>
+                            <li>📊 分析竞赛方案与项目思路</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="quick-questions">
+                    <h4>🔥 常用提问</h4>
+                    <div class="quick-tags">
+                        <button onclick="askAiQuick('请解释 STM32 的 GPIO 工作原理，并给出一个点亮 LED 的 C 语言示例')">STM32 GPIO 怎么用？</button>
+                        <button onclick="askAiQuick('请用 C 语言写一个 51 单片机的定时器中断示例，并解释原理')">51 定时器中断示例</button>
+                        <button onclick="askAiQuick('请讲解 Altium Designer 画 PCB 的基本流程与注意事项')">PCB 设计流程</button>
+                        <button onclick="askAiQuick('请解释 I2C 和 SPI 通信协议的区别，并给出适用场景')">I2C 与 SPI 区别</button>
+                        <button onclick="askAiQuick('请讲解考研数学中泰勒公式的常见用法与例题')">泰勒公式怎么用？</button>
+                        <button onclick="askAiQuick('请帮我分析一个循迹小车项目的硬件选型与软件架构')">循迹小车方案</button>
+                    </div>
+                </div>
+
+                <div class="ai-input-area">
+                    <textarea id="aiMainQuestion" placeholder="输入你的专业或编程问题，比如：如何用 STM32 驱动 OLED 显示屏？"></textarea>
+                    <div class="ai-input-actions">
+                        <button class="btn-camera" onclick="alert('拍照功能需要后端支持，当前为演示版')">📷 拍照识题</button>
+                        <button class="btn-voice" onclick="alert('语音功能需要后端支持，当前为演示版')">🎤 语音输入</button>
+                        <button class="btn-send" onclick="sendToMainAI()">🚀 发送提问</button>
+                    </div>
+                </div>
+
+                <div class="ai-chat-history" id="aiMainChatHistory"><!-- 对话记录 --></div>
+            </div>
+        </section>
+
         <!-- 登录模态框 -->
         <div id="loginModal" class="modal-overlay" onclick="closeLoginModal(event)">
             <div class="modal-content" onclick="event.stopPropagation()">
@@ -302,7 +457,7 @@
 
     <!-- 底部 -->
     <footer class="platform-footer">
-        <p>🏫 天津科技大学 · 高等数学学习中心</p>
+        <p>🏫 天津科技大学 · 综合学习规划平台</p>
         <p>Made with ❤️ for TUST students</p>
     </footer>
 

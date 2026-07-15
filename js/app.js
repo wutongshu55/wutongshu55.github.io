@@ -11,8 +11,12 @@ var examQuestions = [];
 // ===== 初始化 =====
 document.addEventListener('DOMContentLoaded', function() {
     initNavigation();
+    initMathSubNav();
     initKnowledgeTree();
     initProblemsList();
+    initPlanning();
+    initCourses();
+    initMainAI();
     checkLoginStatus();
 });
 
@@ -83,7 +87,7 @@ function showWelcomeMessage(username) {
         '<div class="chat-bubble"><h4>欢迎，' + username + '！</h4><p>我是AI助教，输入问题开始吧。</p></div></div>';
 }
 
-// ===== 导航切换 =====
+// ===== 导航切换（顶层 Tab） =====
 function initNavigation() {
     var tabs = document.querySelectorAll('.nav-tab');
     for (var i = 0; i < tabs.length; i++) {
@@ -105,6 +109,30 @@ function switchTab(tabId) {
     var targetPanel = document.getElementById(tabId);
     if (targetPanel) { targetPanel.classList.add('active'); }
     currentTab = tabId;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== 高等数学子导航 =====
+function initMathSubNav() {
+    var subTabs = document.querySelectorAll('.sub-tab');
+    for (var i = 0; i < subTabs.length; i++) {
+        (function(st){
+            st.addEventListener('click', function() { switchSubTab(st.getAttribute('data-sub')); });
+        })(subTabs[i]);
+    }
+}
+
+function switchSubTab(subId) {
+    var subTabs = document.querySelectorAll('.sub-tab');
+    for (var i = 0; i < subTabs.length; i++) { subTabs[i].classList.remove('active'); }
+    var selector = '.sub-tab[data-sub="' + subId + '"]';
+    var targetTab = document.querySelector(selector);
+    if (targetTab) { targetTab.classList.add('active'); }
+
+    var panels = document.querySelectorAll('#math .sub-panel');
+    for (var j = 0; j < panels.length; j++) { panels[j].classList.remove('active'); }
+    var targetPanel = document.getElementById(subId);
+    if (targetPanel) { targetPanel.classList.add('active'); }
 }
 
 // ===== 知识点树 =====
@@ -172,9 +200,7 @@ function showTopic(topicName) {
 
     // Render MathJax
     setTimeout(function() {
-        if (typeof MathJax !== 'undefined' && MathJax.typesetPromise) {
-            MathJax.typesetPromise([body]);
-        }
+        typesetMathJax(body);
     }, 50);
 }
 
@@ -186,6 +212,12 @@ function closeModal(event) {
 }
 
 // ===== 题库练习 =====
+function initProblemsList() {
+    if (typeof problemsData !== 'undefined') {
+        renderProblems(problemsData);
+    }
+}
+
 function renderProblems(problems) {
     var container = document.getElementById('problemsList');
     if (!container) return;
@@ -204,9 +236,7 @@ function renderProblems(problems) {
     }
     container.innerHTML = out;
     setTimeout(function() {
-        if (typeof MathJax !== 'undefined' && MathJax.typesetPromise) {
-            MathJax.typesetPromise([container]);
-        }
+        typesetMathJax(container);
         // update favorite buttons after render
         updateFavoriteButtons();
     }, 50);
@@ -314,9 +344,7 @@ function toggleSolution(btn) {
 
         if (!solBox.classList.contains('hidden')) {
             setTimeout(function() {
-                if (typeof MathJax !== 'undefined' && MathJax.typesetPromise) {
-                    MathJax.typesetPromise([solBox]);
-                }
+                typesetMathJax(solBox);
             }, 50);
         }
     }
@@ -852,9 +880,7 @@ function renderExamQuestion(idx) {
     if (area) area.innerHTML = html;
 
     setTimeout(function() {
-        if (typeof MathJax !== 'undefined' && MathJax.typesetPromise) {
-            MathJax.typesetPromise([area]);
-        }
+        typesetMathJax(area);
     }, 50);
 }
 
@@ -972,4 +998,477 @@ function askAIReview() {
     var message = '我刚才的模拟考试错了 ' + wrongCount + ' 道题，请帮我分析一下常见错误原因，并给出针对性的复习建议。';
     document.getElementById('aiQuestion').value = message;
     sendToAI();
+}
+
+// ===== 学习规划渲染 =====
+function initPlanning() {
+    renderGradedPlan();
+    renderExtraFocus();
+    renderLearningPath();
+    initScheduleTabs();
+}
+
+// 分级分层详细规划
+function renderGradedPlan() {
+    var container = document.getElementById('gradedPlanContainer');
+    if (!container || typeof gradedPlan === 'undefined') return;
+    var html = '';
+    for (var i = 0; i < gradedPlan.length; i++) {
+        var block = gradedPlan[i];
+        html += '<div class="grade-block lvl' + block.level + '">';
+        html += '<div class="grade-header">';
+        html += '<span class="grade-title">' + block.title + '</span>';
+        html += '<span class="grade-stars">' + block.stars + '</span>';
+        html += '<span class="grade-desc">' + block.desc + '</span>';
+        html += '</div>';
+        html += '<div class="grade-groups">';
+        for (var g = 0; g < block.groups.length; g++) {
+            var group = block.groups[g];
+            html += '<div class="grade-group">';
+            html += '<h4>' + group.name + '</h4>';
+            for (var it = 0; it < group.items.length; it++) {
+                var item = group.items[it];
+                html += '<div class="grade-item">';
+                html += '<div class="grade-item-top">';
+                html += '<span class="grade-item-name">' + item.name + '</span>';
+                html += '<span class="grade-item-stars">' + item.stars + '</span>';
+                html += '</div>';
+                html += '<div class="grade-item-goal">' + item.goal + '</div>';
+                html += '<span class="grade-item-time">⏱ ' + item.time + '</span>';
+                html += '</div>';
+            }
+            html += '</div>';
+        }
+        html += '</div></div>';
+    }
+    container.innerHTML = html;
+}
+
+// 课程之外必须关注的
+function renderExtraFocus() {
+    var container = document.getElementById('extraFocusContainer');
+    if (!container || typeof extraFocus === 'undefined') return;
+    var html = '<div class="extra-grid">';
+    for (var i = 0; i < extraFocus.length; i++) {
+        var card = extraFocus[i];
+        html += '<div class="extra-card">';
+        html += '<h4>📌 ' + card.title + '</h4>';
+        for (var j = 0; j < card.items.length; j++) {
+            var item = card.items[j];
+            html += '<div class="extra-item">';
+            html += '<span class="extra-item-name">' + item.name + '</span>';
+            html += '<span class="extra-item-stars">' + item.stars + '</span>';
+            html += '<span class="extra-item-desc">' + item.desc + '</span>';
+            html += '</div>';
+        }
+        html += '</div>';
+    }
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+// 学习路径图
+function renderLearningPath() {
+    var container = document.getElementById('learningPathContainer');
+    if (!container || typeof learningPath === 'undefined') return;
+    var html = '<div class="path-flow">';
+    for (var i = 0; i < learningPath.length; i++) {
+        var stage = learningPath[i];
+        html += '<div class="path-stage">';
+        html += '<div class="path-node">' + (i + 1) + '</div>';
+        html += '<div class="path-content">';
+        html += '<div class="path-stage-title">' + stage.stage + '</div>';
+        html += '<div class="path-stage-period">🕒 ' + stage.period + '</div>';
+        html += '<div class="path-items">';
+        for (var j = 0; j < stage.items.length; j++) {
+            html += '<span class="path-chip">' + stage.items[j] + '</span>';
+        }
+        html += '</div></div></div>';
+    }
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+// 时间安排
+function initScheduleTabs() {
+    var tabs = document.querySelectorAll('.sched-tab');
+    for (var i = 0; i < tabs.length; i++) {
+        (function(t){
+            t.addEventListener('click', function() {
+                var schedTabs = document.querySelectorAll('.sched-tab');
+                for (var k = 0; k < schedTabs.length; k++) { schedTabs[k].classList.remove('active'); }
+                t.classList.add('active');
+                renderSchedule(t.getAttribute('data-sched'));
+            });
+        })(tabs[i]);
+    }
+    renderSchedule('semester');
+}
+
+function renderSchedule(type) {
+    var container = document.getElementById('scheduleContainer');
+    if (!container || typeof schedulePlan === 'undefined') return;
+    var data = schedulePlan[type] || [];
+    var html = '<div class="schedule-table">';
+    for (var i = 0; i < data.length; i++) {
+        var row = data[i];
+        html += '<div class="schedule-row">';
+        html += '<div class="schedule-time">' + (row.time || '') + '</div>';
+        html += '<div class="schedule-content">' + row.content + '</div>';
+        if (row.duration) html += '<span class="schedule-duration">' + row.duration + '</span>';
+        if (row.desc) html += '<span class="schedule-desc">' + row.desc + '</span>';
+        html += '</div>';
+    }
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+// ===== 课程总览渲染 =====
+function initCourses() {
+    var container = document.getElementById('coursesGrid');
+    if (!container || typeof courseCategories === 'undefined') return;
+    var html = '';
+    for (var i = 0; i < courseCategories.length; i++) {
+        var cat = courseCategories[i];
+        html += '<div class="course-cat-card" style="border-top-color:' + cat.color + ';">';
+        html += '<div class="course-cat-header" style="background:' + cat.color + ';">';
+        html += '<span class="course-cat-icon">' + cat.icon + '</span>';
+        html += '<span class="course-cat-name">' + cat.name + '</span>';
+        html += '<span class="course-cat-count">' + cat.courses.length + ' 门</span>';
+        html += '</div>';
+        html += '<div class="course-list">';
+        for (var c = 0; c < cat.courses.length; c++) {
+            var course = cat.courses[c];
+            html += '<div class="course-item">';
+            html += '<span class="course-item-dot"></span>';
+            html += '<span class="course-item-name">' + course.name + '</span>';
+            html += '<span class="course-item-desc">' + course.desc + '</span>';
+            html += '</div>';
+        }
+        html += '</div></div>';
+    }
+    container.innerHTML = html;
+}
+
+// ===== AI 学习助手（接入用户自有模型） =====
+function initMainAI() {
+    // 读取已保存的设置
+    var url = localStorage.getItem('ai_api_url') || '';
+    var key = localStorage.getItem('ai_api_key') || '';
+    var model = localStorage.getItem('ai_model_name') || '';
+    if (url) document.getElementById('aiApiUrl').value = url;
+    if (key) document.getElementById('aiApiKey').value = key;
+    if (model) document.getElementById('aiModelName').value = model;
+}
+
+function toggleAiSettings() {
+    var body = document.getElementById('aiSettingsBody');
+    if (body) body.classList.toggle('collapsed');
+}
+
+function saveAiSettings() {
+    var url = (document.getElementById('aiApiUrl') || {}).value || '';
+    var key = (document.getElementById('aiApiKey') || {}).value || '';
+    var model = (document.getElementById('aiModelName') || {}).value || '';
+    url = url.trim(); key = key.trim(); model = model.trim();
+    if (!url || !key || !model) {
+        setAiStatus('请填写完整的 API 地址、Key 和模型名称', 'err');
+        return;
+    }
+    localStorage.setItem('ai_api_url', url);
+    localStorage.setItem('ai_api_key', key);
+    localStorage.setItem('ai_model_name', model);
+    setAiStatus('✅ 设置已保存', 'ok');
+}
+
+function setAiStatus(msg, cls) {
+    var el = document.getElementById('aiSettingsStatus');
+    if (el) { el.textContent = msg; el.className = 'ai-settings-status ' + (cls || ''); }
+}
+
+function testAiConnection() {
+    var url = (document.getElementById('aiApiUrl') || {}).value || '';
+    var key = (document.getElementById('aiApiKey') || {}).value || '';
+    var model = (document.getElementById('aiModelName') || {}).value || '';
+    url = url.trim(); key = key.trim(); model = model.trim();
+    if (!url || !key || !model) {
+        setAiStatus('请先填写完整设置', 'err');
+        return;
+    }
+    setAiStatus('⏳ 测试中...', '');
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', url, true);
+        xhr.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
+        xhr.setRequestHeader('Authorization', 'Bearer ' + key);
+        xhr.timeout = 20000;
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState !== 4) return;
+            if (xhr.status >= 200 && xhr.status < 300) {
+                setAiStatus('✅ 连接成功', 'ok');
+            } else {
+                setAiStatus('❌ 连接失败（HTTP ' + xhr.status + '）', 'err');
+            }
+        };
+        xhr.ontimeout = function() { setAiStatus('❌ 请求超时', 'err'); };
+        xhr.send(JSON.stringify({
+            model: model,
+            messages: [{ role: 'user', content: 'ping' }],
+            max_tokens: 8
+        }));
+    } catch (e) {
+        setAiStatus('❌ 错误：' + (e && e.message ? e.message : e), 'err');
+    }
+}
+
+function askAiQuick(question) {
+    document.getElementById('aiMainQuestion').value = question;
+    sendToMainAI();
+}
+
+function sendToMainAI() {
+    var input = document.getElementById('aiMainQuestion');
+    var question = (input.value || '').trim();
+    if (!question) { alert('请输入你的问题'); return; }
+
+    var url = localStorage.getItem('ai_api_url') || '';
+    var key = localStorage.getItem('ai_api_key') || '';
+    var model = localStorage.getItem('ai_model_name') || '';
+    if (!url || !key || !model) {
+        setAiStatus('⚠️ 请先在上方「模型设置」中填写 API 信息', 'err');
+        var body = document.getElementById('aiSettingsBody');
+        if (body) body.classList.remove('collapsed');
+        return;
+    }
+
+    var chatHistory = document.getElementById('aiMainChatHistory');
+    if (!chatHistory) return;
+
+    chatHistory.innerHTML += '<div class="chat-message user"><div class="chat-avatar">👤</div><div class="chat-bubble">' + escapeHtml(question) + '</div></div>';
+
+    var loadingId = 'mainai-' + Date.now();
+    chatHistory.innerHTML += '<div class="chat-message ai" id="' + loadingId + '"><div class="chat-avatar">🤖</div><div class="chat-loading"><div class="dot-flash"></div><div class="dot-flash"></div><div class="dot-flash"></div><span>AI 正在思考中...</span></div></div>';
+    input.value = '';
+    chatHistory.scrollTop = chatHistory.scrollHeight;
+
+    callCustomAI(url, key, model, question, loadingId, chatHistory);
+}
+
+// 调用用户自有模型（OpenAI 兼容 / chat/completions），优先流式，失败回退非流式
+function callCustomAI(url, key, model, question, loadingId, chatHistory) {
+    var loadingEl = document.getElementById(loadingId);
+    if (!loadingEl) return;
+
+    function showError(msg) {
+        loadingEl.innerHTML = '<div class="chat-avatar">🤖</div><div class="chat-bubble"><strong>调用失败：</strong><br>' + escapeHtml(msg) + '<br><em>请检查模型设置中的 API 地址、Key 与模型名称。</em></div>';
+    }
+
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', url, true);
+        xhr.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
+        xhr.setRequestHeader('Authorization', 'Bearer ' + key);
+        xhr.timeout = 60000;
+
+        var body = {
+            model: model,
+            messages: [
+                { role: 'system', content: '你是一个专业的学习与技术助手，擅长微电子、硬件、嵌入式、编程与数学，回答要清晰、准确、有条理。' },
+                { role: 'user', content: question }
+            ],
+            temperature: 0.7,
+            stream: true
+        };
+
+        var bubble = null;
+        var lastLen = 0;
+        var streamFailed = false;
+
+        xhr.onprogress = function() {
+            try {
+                if (!bubble) {
+                    loadingEl.innerHTML = '<div class="chat-avatar">🤖</div><div class="chat-bubble" id="bubble-' + loadingId + '"></div>';
+                    bubble = document.getElementById('bubble-' + loadingId);
+                }
+                var all = xhr.responseText || '';
+                var chunk = all.slice(lastLen);
+                lastLen = all.length;
+                if (!chunk) return;
+                var parts = chunk.split(/\r?\n\r?\n/);
+                for (var pi = 0; pi < parts.length; pi++) {
+                    var seg = parts[pi].trim();
+                    if (!seg) continue;
+                    if (seg.indexOf('data:') === 0) seg = seg.replace(/^data:\s*/i, '');
+                    if (seg === '[DONE]' || seg === '"[DONE]"') continue;
+                    var appended = '';
+                    try {
+                        var obj = JSON.parse(seg);
+                        if (obj && obj.choices && obj.choices.length) {
+                            for (var ci = 0; ci < obj.choices.length; ci++) {
+                                var choice = obj.choices[ci];
+                                if (choice.delta && (choice.delta.content || choice.delta.text)) appended += (choice.delta.content || choice.delta.text || '');
+                                else if (choice.message && choice.message.content) appended += choice.message.content;
+                                else if (choice.text) appended += choice.text;
+                            }
+                        } else if (obj && obj.choices && obj.choices.length === 0) {
+                            // 某些服务返回空 choices，忽略
+                        } else if (obj && obj.error) {
+                            streamFailed = true;
+                            showError(JSON.stringify(obj.error));
+                            return;
+                        } else {
+                            appended += JSON.stringify(obj);
+                        }
+                    } catch (e) {
+                        appended += seg;
+                    }
+                    if (appended) bubble._streamText = (bubble._streamText || '') + appended;
+                }
+                if (bubble && bubble._streamText) setBubbleContent(bubble, bubble._streamText);
+                bubble.scrollTop = bubble.scrollHeight;
+            } catch (e) {}
+        };
+
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState !== 4) return;
+            if (streamFailed) return;
+            if (xhr.status >= 200 && xhr.status < 300) {
+                if (!bubble || !bubble._streamText) {
+                    try {
+                        var resp = JSON.parse(xhr.responseText);
+                        var text = '';
+                        if (resp && resp.choices && resp.choices.length) {
+                            for (var i = 0; i < resp.choices.length; i++) {
+                                if (resp.choices[i].message && resp.choices[i].message.content) text += resp.choices[i].message.content;
+                                if (resp.choices[i].delta && resp.choices[i].delta.content) text += resp.choices[i].delta.content;
+                            }
+                        }
+                        if (!text && resp && resp.output) text = resp.output;
+                        if (!text && resp && resp.reply) text = resp.reply;
+                        if (text) {
+                            loadingEl.innerHTML = '<div class="chat-avatar">🤖</div><div class="chat-bubble" id="bubble-' + loadingId + '"></div>';
+                            var b = loadingEl.querySelector('#bubble-' + loadingId);
+                            setBubbleContent(b, text);
+                        }
+                    } catch (e) {
+                        if (!bubble) showError('返回内容无法解析');
+                    }
+                }
+                addRegenControl(loadingEl, question);
+            } else {
+                fallbackNonStream();
+            }
+        };
+
+        xhr.ontimeout = function() { showError('请求超时（>60s），请检查网络或服务可用性'); };
+
+        function fallbackNonStream() {
+            try {
+                var xhr2 = new XMLHttpRequest();
+                xhr2.open('POST', url, true);
+                xhr2.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
+                xhr2.setRequestHeader('Authorization', 'Bearer ' + key);
+                xhr2.timeout = 60000;
+                var body2 = JSON.parse(JSON.stringify(body));
+                body2.stream = false;
+                xhr2.onreadystatechange = function() {
+                    if (xhr2.readyState !== 4) return;
+                    if (xhr2.status >= 200 && xhr2.status < 300) {
+                        try {
+                            var resp = JSON.parse(xhr2.responseText);
+                            var text = '';
+                            if (resp && resp.choices && resp.choices.length) {
+                                for (var i = 0; i < resp.choices.length; i++) {
+                                    if (resp.choices[i].message && resp.choices[i].message.content) text += resp.choices[i].message.content;
+                                }
+                            }
+                            if (!text && resp && resp.output) text = resp.output;
+                            if (!text && resp && resp.reply) text = resp.reply;
+                            if (text) {
+                                loadingEl.innerHTML = '<div class="chat-avatar">🤖</div><div class="chat-bubble" id="bubble-' + loadingId + '"></div>';
+                                var b = loadingEl.querySelector('#bubble-' + loadingId);
+                                setBubbleContent(b, text);
+                                addRegenControl(loadingEl, question);
+                            } else {
+                                showError('服务返回为空（HTTP ' + xhr2.status + '）');
+                            }
+                        } catch (e) {
+                            showError('返回内容无法解析：' + xhr2.responseText.slice(0, 200));
+                        }
+                    } else {
+                        showError('连接失败（HTTP ' + xhr2.status + '）。请确认 API 地址、Key 与模型名称是否正确，以及该地址是否支持跨域(CORS)请求。');
+                    }
+                };
+                xhr2.ontimeout = function() { showError('请求超时'); };
+                xhr2.send(JSON.stringify(body2));
+            } catch (e) {
+                showError('回退请求出错：' + (e && e.message ? e.message : e));
+            }
+        }
+
+        xhr.send(JSON.stringify(body));
+    } catch (err) {
+        showError('调用出错：' + (err && err.message ? err.message : err));
+    }
+}
+
+// 重新生成（主 AI）
+function regenerateMainAI(question) {
+    var chatHistory = document.getElementById('aiMainChatHistory');
+    if (!chatHistory) return;
+    chatHistory.innerHTML += '<div class="chat-message user"><div class="chat-avatar">👤</div><div class="chat-bubble">' + escapeHtml(question) + '</div></div>';
+    var loadingId = 'mainai-' + Date.now();
+    chatHistory.innerHTML += '<div class="chat-message ai" id="' + loadingId + '"><div class="chat-avatar">🤖</div><div class="chat-loading"><div class="dot-flash"></div><div class="dot-flash"></div><div class="dot-flash"></div><span>AI 正在思考中...</span></div></div>';
+    chatHistory.scrollTop = chatHistory.scrollHeight;
+    var url = localStorage.getItem('ai_api_url') || '';
+    var key = localStorage.getItem('ai_api_key') || '';
+    var model = localStorage.getItem('ai_model_name') || '';
+    callCustomAI(url, key, model, question, loadingId, chatHistory);
+}
+
+// 让主 AI 的重新生成按钮复用 addRegenControl（重写其点击行为）
+var _origAddRegen = addRegenControl;
+addRegenControl = function(container, question) {
+    try {
+        if (!container) return;
+        var existing = container.querySelector('.ai-controls');
+        if (existing) existing.parentNode.removeChild(existing);
+        var controls = document.createElement('div');
+        controls.className = 'ai-controls';
+        controls.style.marginTop = '8px';
+        controls.style.textAlign = 'right';
+        var btn = document.createElement('button');
+        btn.className = 'regen-btn';
+        btn.textContent = '重新生成';
+        btn.style.background = '#4C8BF5';
+        btn.style.color = '#fff';
+        btn.style.border = 'none';
+        btn.style.padding = '6px 10px';
+        btn.style.borderRadius = '6px';
+        btn.style.cursor = 'pointer';
+        btn.style.fontSize = '13px';
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            btn.disabled = true; btn.style.opacity = '0.6';
+            var isMain = container.closest && container.closest('#aiMainChatHistory');
+            if (isMain) regenerateMainAI(question);
+            else regenerateAI(question);
+        });
+        controls.appendChild(btn);
+        container.appendChild(controls);
+    } catch (e) {}
+};
+
+// ===== MathJax 渲染辅助 =====
+function typesetMathJax(scope) {
+    try {
+        if (window.MathJax && MathJax.typesetPromise) {
+            var target = scope ? [scope] : undefined;
+            // 等待 MathJax 启动完成后再排版，避免初始化阶段调用无效
+            var ready = (MathJax.startup && MathJax.startup.promise) ? MathJax.startup.promise : Promise.resolve();
+            ready.then(function() {
+                return MathJax.typesetPromise(target);
+            }).catch(function(e){ console.warn('MathJax typeset error', e); });
+        }
+    } catch (e) {}
 }
