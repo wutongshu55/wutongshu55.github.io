@@ -36,6 +36,7 @@
             <button class="nav-tab" data-tab="portfolio" role="tab" aria-selected="false" aria-controls="portfolio-panel" id="portfolio-tab">🎨 我的作品集</button>
             <button class="nav-tab" data-tab="about" role="tab" aria-selected="false" aria-controls="about-panel" id="about-tab">👤 关于我</button>
             <button class="nav-tab" data-tab="ai" role="tab" aria-selected="false" aria-controls="ai-panel" id="ai-tab">🤖 AI 助手</button>
+            <button class="nav-tab" data-tab="ai-learning" role="tab" aria-selected="false" aria-controls="ai-learning-panel" id="ai-learning-tab">🎯 AI 专项学习</button>
         </div>
         <div class="nav-user">
             <div class="global-progress" title="总体学习进度" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-labelledby="globalProgressLabel">
@@ -275,6 +276,146 @@
                 </div>
 
                 <div class="ai-chat-history" id="aiChatHistory" aria-live="polite" aria-atomic="false" aria-relevant="additions text"><!-- 对话记录 --></div>
+            </div>
+        </section>
+
+        <!-- ============ 板块7: AI 专项学习 ============ -->
+        <section id="ai-learning" class="tab-panel" role="tabpanel" aria-labelledby="ai-learning-tab" tabindex="0" hidden>
+            <div class="panel-header">
+                <h2>🎯 AI 专项学习</h2>
+                <p>评估你的 AI 使用能力，获取个性化学习路径与课程推荐</p>
+            </div>
+
+            <!-- 步骤指示器 -->
+            <div class="ai-assessment-steps" id="aiAssessmentSteps">
+                <div class="step active" data-step="1">
+                    <div class="step-num">1</div>
+                    <div class="step-label">能力评估</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" data-step="2">
+                    <div class="step-num">2</div>
+                    <div class="step-label">职业选择</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" data-step="3">
+                    <div class="step-num">3</div>
+                    <div class="step-label">学习推荐</div>
+                </div>
+            </div>
+
+            <!-- 步骤1: 评估问卷 -->
+            <div class="ai-assessment-container" id="assessmentContainer">
+                <div class="assessment-intro" id="assessmentIntro">
+                    <div class="intro-icon">🤖</div>
+                    <h3>AI 能力评估</h3>
+                    <p>回答 5 个简单问题，系统将评估你的 AI 使用能力等级，并为你推荐最适合的学习资源。</p>
+                    <div class="intro-levels">
+                        <div class="level-item"><span class="level-badge l1">L1</span> 听说过但没用过</div>
+                        <div class="level-item"><span class="level-badge l2">L2</span> 能简单使用网页端 AI</div>
+                        <div class="level-item"><span class="level-badge l3">L3</span> 会调用 API / 使用 Agent 工具</div>
+                        <div class="level-item"><span class="level-badge l4">L4</span> 懂底层原理，能自己开发 AI 工具</div>
+                    </div>
+                    <button class="btn-start-assessment" onclick="startAssessment()">🚀 开始评估</button>
+                </div>
+
+                <div class="assessment-quiz" id="assessmentQuiz" style="display:none;">
+                    <div class="quiz-header">
+                        <div class="quiz-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="quizProgressFill"></div>
+                            </div>
+                            <span class="progress-text" id="quizProgressText">1 / 5</span>
+                        </div>
+                        <h3 class="quiz-question" id="quizQuestion"></h3>
+                    </div>
+                    <div class="quiz-options" id="quizOptions"></div>
+                    <div class="quiz-actions">
+                        <button class="btn-prev" id="btnPrev" onclick="prevQuestion()" disabled>⬅️ 上一题</button>
+                        <button class="btn-next" id="btnNext" onclick="nextQuestion()" disabled>下一题 ➡️</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 步骤2: 职业选择 -->
+            <div class="ai-occupation-container" id="occupationContainer" style="display:none;">
+                <div class="occupation-header">
+                    <h3>选择你的职业身份</h3>
+                    <p>我们将根据你的职业推荐更精准的学习资源</p>
+                </div>
+                <div class="occupation-grid" id="occupationGrid"></div>
+                <div class="occupation-other" id="occupationOther" style="display:none;">
+                    <label for="occupationCustom">请说明你的职业：</label>
+                    <input type="text" id="occupationCustom" placeholder="例如：自由职业者、创业者...">
+                </div>
+                <div class="occupation-actions">
+                    <button class="btn-submit" onclick="submitOccupation()">查看我的推荐 →</button>
+                </div>
+            </div>
+
+            <!-- 步骤3: 推荐结果 -->
+            <div class="ai-result-container" id="resultContainer" style="display:none;">
+                <div class="result-header">
+                    <div class="result-badge" id="resultBadge"></div>
+                    <h3 id="resultTitle"></h3>
+                    <p id="resultDesc"></p>
+                </div>
+                <div class="result-occupation">
+                    <span>职业身份：</span>
+                    <strong id="resultOccupation"></strong>
+                </div>
+                <div class="result-tabs">
+                    <button class="result-tab active" data-resource="all">全部推荐</button>
+                    <button class="result-tab" data-resource="video">视频课程</button>
+                    <button class="result-tab" data-resource="article">图文教程</button>
+                    <button class="result-tab" data-resource="tool">工具/平台</button>
+                </div>
+                <div class="result-resources" id="resultResources"></div>
+                <div class="result-actions">
+                    <button class="btn-restart" onclick="restartAssessment()">🔄 重新评估</button>
+                    <button class="btn-save" onclick="saveAssessmentResult()">💾 保存结果</button>
+                </div>
+            </div>
+
+            <!-- L1 专属引导页 -->
+            <div class="ai-l1-guide" id="l1Guide" style="display:none;">
+                <div class="l1-guide-header">
+                    <div class="l1-icon">🌱</div>
+                    <h3>欢迎来到 AI 世界！</h3>
+                    <p>你还没有使用过 AI 工具，没关系！让我们从最简单的第一步开始。</p>
+                </div>
+                <div class="l1-steps">
+                    <div class="l1-step">
+                        <div class="l1-step-num">1</div>
+                        <div class="l1-step-content">
+                            <h4>注册 DeepSeek</h4>
+                            <p>DeepSeek 是目前最强大的国产 AI 之一，完全免费使用。</p>
+                            <a href="https://chat.deepseek.com" target="_blank" class="btn-external">前往 DeepSeek →</a>
+                        </div>
+                    </div>
+                    <div class="l1-step">
+                        <div class="l1-step-num">2</div>
+                        <div class="l1-step-content">
+                            <h4>尝试第一次对话</h4>
+                            <p>试试问它："请用一句话解释什么是大语言模型"</p>
+                            <button class="btn-copy" onclick="copyPrompt('请用一句话解释什么是大语言模型')">📋 复制问题</button>
+                        </div>
+                    </div>
+                    <div class="l1-step">
+                        <div class="l1-step-num">3</div>
+                        <div class="l1-step-content">
+                            <h4>完成注册后回来</h4>
+                            <p>勾选下方按钮，解锁你的专属学习推荐</p>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="l1Completed">
+                                <span>我已经注册并尝试了 DeepSeek</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="l1-guide-actions">
+                    <button class="btn-submit" id="btnL1Continue" onclick="continueFromL1()" disabled>继续查看推荐 →</button>
+                </div>
             </div>
         </section>
 
