@@ -1037,6 +1037,153 @@ var learningPath = [
     }
 ];
 
+// ===== AI 专项学习数据 =====
+
+// 评估问卷数据
+var assessmentQuestions = [
+    {
+        id: 'Q1',
+        question: '你使用过以下哪些 AI 工具？（可多选，按最高等级计分）',
+        options: [
+            { text: '完全没用过，只是听说过', level: 'L1', score: 1 },
+            { text: '用过网页版（如 DeepSeek、文心一言、Kimi 等），主要是聊天问答', level: 'L2', score: 2 },
+            { text: '用过 Cursor / Claude Code / Copilot 等 AI 编程工具', level: 'L3', score: 4 },
+            { text: '自己写过代码调用过 AI API（OpenAI / DeepSeek / 其他）', level: 'L3', score: 4 },
+            { text: '自己部署或微调过开源模型（如 LLaMA、Qwen 等）', level: 'L4', score: 5 }
+        ]
+    },
+    {
+        id: 'Q2',
+        question: '你对以下哪些 AI 术语比较熟悉？（可多选，按最高等级计分）',
+        options: [
+            { text: '听说过"人工智能""大模型"，但不知道具体是什么', level: 'L1', score: 1 },
+            { text: '知道 Prompt（提示词）、ChatGPT、DeepSeek 等基本概念', level: 'L2', score: 2 },
+            { text: '了解"提示词工程（Prompt Engineering）""上下文窗口""Token"等', level: 'L2', score: 3 },
+            { text: '了解 API、Function Calling、Agent、RAG 等概念', level: 'L3', score: 4 },
+            { text: '了解 Transformer 架构、注意力机制、微调（Fine-tuning）等', level: 'L4', score: 5 }
+        ]
+    },
+    {
+        id: 'Q3',
+        question: '你使用 AI 的频率和场景是？',
+        options: [
+            { text: '从未使用过', level: 'L1', score: 1 },
+            { text: '偶尔用（每周不到 1 次），主要用于查资料、写文案、翻译', level: 'L2', score: 2 },
+            { text: '经常用（每周 3 次以上），用于辅助学习或工作', level: 'L2', score: 3 },
+            { text: '重度使用（每天），已将其嵌入工作流（如写代码、自动化脚本）', level: 'L3', score: 4 },
+            { text: '我不仅自己用，还帮别人搭建或配置 AI 工具', level: 'L4', score: 5 }
+        ]
+    },
+    {
+        id: 'Q4',
+        question: '你在编程或技术方面的背景是？',
+        options: [
+            { text: '不会编程，从未写过代码', level: 'L1', score: 1 },
+            { text: '了解基础语法（如 Python / C 入门），能写简单脚本', level: 'L2', score: 2 },
+            { text: '能独立完成小型项目，熟悉 Git、命令行等工具', level: 'L2', score: 3 },
+            { text: '能阅读和编写中等复杂度代码，了解 API 调用和 Web 开发基础', level: 'L3', score: 4 },
+            { text: '有实际项目经验，能独立完成系统级开发或模型部署', level: 'L4', score: 5 }
+        ]
+    },
+    {
+        id: 'Q5',
+        question: '如果让你用 AI 完成一个任务，你最可能怎么做？',
+        options: [
+            { text: '不知道怎么用 AI 完成这个任务', level: 'L1', score: 1 },
+            { text: '打开 DeepSeek/Kimi 网页，用自然语言描述需求', level: 'L2', score: 2 },
+            { text: '会写详细的 Prompt，知道如何让 AI 输出更精准的结果', level: 'L2', score: 3 },
+            { text: '会调用 AI 的 API，或使用 Agent 工具（如 Cursor、Claude Code）自动执行', level: 'L3', score: 4 },
+            { text: '会自己搭建 RAG 系统、微调模型，或开发 AI 原生应用', level: 'L4', score: 5 }
+        ]
+    }
+];
+
+// 职业身份数据
+var occupationData = [
+    { id: 'student', icon: '🎓', name: '学生', desc: '中小学生、本科生、研究生', sub: ['中小学生', '本科生', '研究生'] },
+    { id: 'educator', icon: '👨‍🏫', name: '教育从业者', desc: '教师、高校教授、培训讲师', sub: ['教师', '高校教授', '培训讲师'] },
+    { id: 'technician', icon: '💻', name: '技术人员', desc: '程序员、算法工程师、硬件工程师、AI相关从业者', sub: ['程序员', '算法工程师', '硬件工程师', 'AI从业者'] },
+    { id: 'non-tech', icon: '📊', name: '非技术职场人', desc: '产品经理、运营、市场、设计、行政', sub: ['产品经理', '运营', '市场', '设计', '行政'] },
+    { id: 'manager', icon: '👔', name: '管理者', desc: '企业管理者、创业者、项目负责人', sub: ['企业管理者', '创业者', '项目负责人'] },
+    { id: 'other', icon: '👤', name: '普通用户', desc: '退休人员、自由职业者、其他', sub: ['退休人员', '自由职业者', '其他'] }
+];
+
+// 课程推荐数据（按等级 × 职业）
+var courseRecommendations = {
+    L1: {
+        all: [
+            { name: '《什么是 AI？5 分钟看懂大模型》', type: 'video', reason: '极简入门，消除"AI 很复杂"的误解', link: 'https://search.bilibili.com/all?keyword=AI%E7%A7%91%E6%99%AE%205%E5%88%86%E9%92%9F', icon: '📺' },
+            { name: '《大模型能帮我们做什么？》图文科普', type: 'article', reason: '列举 AI 在日常生活中的真实应用场景', link: 'https://mp.weixin.qq.com/', icon: '📄' },
+            { name: 'DeepSeek 注册与使用图文教程', type: 'tool', reason: '手把手完成第一次 AI 对话', link: 'https://chat.deepseek.com', icon: '🚀' },
+            { name: 'Kimi 长文本处理入门指南', type: 'article', reason: '了解长文本 AI 的独特优势', link: 'https://kimi.moonshot.cn', icon: '📖' },
+            { name: '《AI 能帮我写作业吗？》科普文章', type: 'article', reason: '针对学生群体的常见疑问逐一解答', link: 'https://www.zhihu.com/', icon: '📝' }
+        ],
+        student: [
+            { name: '《AI 能帮我写作业吗？》科普文章', type: 'article', reason: '针对学生群体的常见疑问逐一解答', link: 'https://www.zhihu.com/', icon: '📝' },
+            { name: '《AI 辅助学习入门指南》', type: 'article', reason: '从零开始了解 AI 如何帮助学习', link: 'https://www.bilibili.com/', icon: '📚' }
+        ],
+        'non-tech': [
+            { name: '《AI 办公入门：从零开始》', type: 'video', reason: '强调 AI 如何辅助日常办公', link: 'https://www.bilibili.com/', icon: '💼' },
+            { name: 'DeepSeek 办公场景实战', type: 'article', reason: '用 AI 提升日常办公效率', link: 'https://chat.deepseek.com', icon: '📊' }
+        ]
+    },
+    L2: {
+        all: [
+            { name: '《Prompt Engineering 提示词工程指南》', type: 'article', reason: '系统学习提示词设计方法', link: 'https://www.promptingguide.ai/zh', icon: '📖' },
+            { name: '《DeepSeek 从入门到精通》', type: 'video', reason: '国产 AI 工具深度使用教程', link: 'https://www.bilibili.com/', icon: '🎬' },
+            { name: '《AI 辅助编程基础：Copilot / Cursor 入门》', type: 'video', reason: '从零开始用 AI 写代码', link: 'https://cursor.sh', icon: '💻' }
+        ],
+        student: [
+            { name: '《如何用 AI 辅助学习：从笔记到论文》', type: 'video', reason: '覆盖课堂笔记、论文写作、错题整理全流程', link: 'https://www.bilibili.com/', icon: '📚' },
+            { name: '《AI 做 PPT 全流程：从大纲到排版》', type: 'video', reason: '解决课程答辩、竞赛汇报的 PPT 痛点', link: 'https://www.bilibili.com/', icon: '📊' },
+            { name: '《AI 辅助刷题与错题整理》', type: 'article', reason: '用 AI 提升学习效率', link: 'https://www.zhihu.com/', icon: '✏️' }
+        ],
+        educator: [
+            { name: '《AI 辅助备课：一键生成教案与习题》', type: 'video', reason: '大幅减少重复性备课工作', link: 'https://www.bilibili.com/', icon: '📋' },
+            { name: '《用 AI 出题与自动批改指南》', type: 'article', reason: '快速生成试卷，辅助客观题批改', link: 'https://mp.weixin.qq.com/', icon: '📝' },
+            { name: '《AI 制作教学课件与动画》', type: 'video', reason: '让课堂更生动有趣', link: 'https://www.bilibili.com/', icon: '🎬' }
+        ],
+        'non-tech': [
+            { name: '《AI 做用户调研与数据分析入门》', type: 'video', reason: '用 AI 快速整理访谈记录、生成分析报告', link: 'https://www.bilibili.com/', icon: '📊' },
+            { name: '《AI 写周报/方案/邮件：提示词模板合集》', type: 'article', reason: '直接套用模板，提升职场写作效率', link: 'https://www.notion.so/', icon: '📄' },
+            { name: '《AI 制作 PPT 与演示文稿》', type: 'video', reason: '快速生成专业演示文稿', link: 'https://www.bilibili.com/', icon: '📽️' }
+        ],
+        technician: [
+            { name: '《AI 辅助编程基础：Copilot / Cursor 入门》', type: 'video', reason: '从零开始用 AI 写代码，提升开发速度', link: 'https://cursor.sh', icon: '💻' },
+            { name: '《Prompt Engineering 提示词工程指南》', type: 'article', reason: '系统学习提示词设计方法', link: 'https://www.promptingguide.ai/zh', icon: '📖' },
+            { name: '《AI 代码审查与调试技巧》', type: 'video', reason: '用 AI 提升代码质量', link: 'https://www.bilibili.com/', icon: '🔍' }
+        ]
+    },
+    L3: {
+        all: [
+            { name: '《从 API 调用到 Agent 搭建》系列教程', type: 'video', reason: '从 HTTP 请求到 Function Calling 再到 Agent 完整链路', link: 'https://www.bilibili.com/', icon: '🔗' },
+            { name: '《Cursor / Claude Code 深度使用指南》', type: 'article', reason: '掌握 AI 编程工具的高级功能与自定义配置', link: 'https://cursor.sh', icon: '⚡' },
+            { name: '《RAG 实战：从零搭建检索增强生成系统》', type: 'video', reason: '企业级 AI 应用的核心技术', link: 'https://www.bilibili.com/', icon: '🔍' }
+        ],
+        technician: [
+            { name: '《从 API 调用到 Agent 搭建》系列教程', type: 'video', reason: '从 HTTP 请求到 Function Calling 再到 Agent 完整链路', link: 'https://www.bilibili.com/', icon: '🔗' },
+            { name: '《Cursor / Claude Code 深度使用指南》', type: 'article', reason: '掌握 AI 编程工具的高级功能与自定义配置', link: 'https://cursor.sh', icon: '⚡' },
+            { name: '《RAG 实战：从零搭建检索增强生成系统》', type: 'video', reason: '含 LangChain 实战', link: 'https://www.bilibili.com/', icon: '🔍' },
+            { name: '《AI 工作流自动化：n8n / Dify 实战》', type: 'video', reason: '用可视化工具搭建 AI 自动化流程', link: 'https://n8n.io', icon: '🔄' }
+        ],
+        'non-tech': [
+            { name: '《用 Python 调用 AI API 实现自动化办公》', type: 'video', reason: '将 AI 能力嵌入 Excel、邮件、文档处理等日常场景', link: 'https://www.coursera.org/', icon: '🐍' },
+            { name: '《Streamlit + AI 快速搭建内部工具》', type: 'video', reason: '零前端基础，用 Python 快速搭建 AI 应用界面', link: 'https://streamlit.io/', icon: '🖥️' },
+            { name: '《AI 自动化工作流入门》', type: 'article', reason: '用 n8n 搭建简单 AI 自动化流程', link: 'https://n8n.io', icon: '⚙️' }
+        ]
+    },
+    L4: {
+        all: [
+            { name: '《大模型训练与部署实战》', type: 'video', reason: '覆盖预训练、微调（LoRA/QLoRA）、部署（vLLM/TensorRT-LLM）全流程', link: 'https://huggingface.co/learn', icon: '🎓' },
+            { name: '《RLHF 及推理优化技术详解》', type: 'article', reason: '深入理解对齐技术、PPO、DPO 及推理加速原理', link: 'https://arxiv.org/', icon: '📄' },
+            { name: '《AI Agent 系统设计：从框架到生产》', type: 'video', reason: '多 Agent 协作、工具调用、记忆系统的工程实践', link: 'https://langchain-ai.github.io/langgraph/', icon: '🤖' },
+            { name: '《Transformer 架构逐行解析》', type: 'article', reason: '从零手写一个简化版 Transformer', link: 'https://github.com/karpathy/nanoGPT', icon: '🔬' },
+            { name: '《多模态大模型开发实战》', type: 'video', reason: '视觉-语言模型（VLM）的微调与部署', link: 'https://llava-vl.github.io/', icon: '👁️' },
+            { name: '《AI 系统设计：分布式训练与推理优化》', type: 'article', reason: '大规模模型训练的工程架构与性能调优', link: 'https://arxiv.org/', icon: '🏗️' }
+        ]
+    }
+};
+
 // 四、时间安排建议
 var schedulePlan = {
     semester: [

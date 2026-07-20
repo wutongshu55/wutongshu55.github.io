@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>AI 专项学习 - 功能测试</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="nav-tabs" id="navTabs">
+            <button class="nav-tab active" data-tab="ai-learning">🎯 AI 专项学习</button>
+        </div>
+    </nav>
+    <main class="content-area" id="main-content">
+        <section id="ai-learning" class="tab-panel active">
+            <!-- 步骤指示器 -->
+            <div class="ai-assessment-steps" id="aiAssessmentSteps">
+                <div class="step active" data-step="1">
+                    <div class="step-num">1</div>
+                    <div class="step-label">能力评估</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" data-step="2">
+                    <div class="step-num">2</div>
+                    <div class="step-label">职业选择</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" data-step="3">
+                    <div class="step-num">3</div>
+                    <div class="step-label">学习推荐</div>
+                </div>
+            </div>
+
+            <!-- 步骤1: 评估问卷 -->
+            <div class="ai-assessment-container" id="assessmentContainer">
+                <div class="assessment-intro" id="assessmentIntro">
+                    <div class="intro-icon">🤖</div>
+                    <h3>AI 能力评估</h3>
+                    <p>回答 5 个简单问题，系统将评估你的 AI 使用能力等级。</p>
+                    <button class="btn-start-assessment" onclick="startAssessment()">🚀 开始评估</button>
+                </div>
+                <div class="assessment-quiz" id="assessmentQuiz" style="display:none;">
+                    <div class="quiz-header">
+                        <div class="quiz-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="quizProgressFill"></div>
+                            </div>
+                            <span class="progress-text" id="quizProgressText">1 / 5</span>
+                        </div>
+                        <h3 class="quiz-question" id="quizQuestion"></h3>
+                    </div>
+                    <div class="quiz-options" id="quizOptions"></div>
+                    <div class="quiz-actions">
+                        <button class="btn-prev" id="btnPrev" onclick="prevQuestion()" disabled>⬅️ 上一题</button>
+                        <button class="btn-next" id="btnNext" onclick="nextQuestion()" disabled>下一题 ➡️</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 步骤2: 职业选择 -->
+            <div class="ai-occupation-container" id="occupationContainer" style="display:none;">
+                <div class="occupation-header">
+                    <h3>选择你的职业身份</h3>
+                </div>
+                <div class="occupation-grid" id="occupationGrid"></div>
+                <div class="occupation-actions">
+                    <button class="btn-submit" onclick="submitOccupation()">查看我的推荐 →</button>
+                </div>
+            </div>
+
+            <!-- 步骤3: 推荐结果 -->
+            <div class="ai-result-container" id="resultContainer" style="display:none;">
+                <div class="result-header">
+                    <div class="result-badge" id="resultBadge"></div>
+                    <h3 id="resultTitle"></h3>
+                    <p id="resultDesc"></p>
+                </div>
+                <div class="result-tabs">
+                    <button class="result-tab active" data-resource="all">全部推荐</button>
+                    <button class="result-tab" data-resource="video">视频课程</button>
+                    <button class="result-tab" data-resource="article">图文教程</button>
+                    <button class="result-tab" data-resource="tool">工具/平台</button>
+                </div>
+                <div class="result-resources" id="resultResources"></div>
+                <div class="result-actions">
+                    <button class="btn-restart" onclick="restartAssessment()">🔄 重新评估</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/data.js"></script>
+    <script>
+        // 简化的测试脚本
+        var assessmentQuestions = [
+            {
+                id: 'Q1',
+                question: '你使用过以下哪些 AI 工具？（可多选，按最高等级计分）',
+                options: [
+                    { text: '完全没用过，只是听说过', level: 'L1', score: 1 },
+                    { text: '用过网页版（如 DeepSeek、文心一言、Kimi 等），主要是聊天问答', level: 'L2', score: 2 },
+                    { text: '用过 Cursor / Claude Code / Copilot 等 AI 编程工具', level: 'L3', score: 4 },
+                    { text: '自己写过代码调用过 AI API（OpenAI / DeepSeek / 其他）', level: 'L3', score: 4 },
+                    { text: '自己部署或微调过开源模型（如 LLaMA、Qwen 等）', level: 'L4', score: 5 }
+                ]
+            },
+            {
+                id: 'Q2',
+                question: '你对以下哪些 AI 术语比较熟悉？（可多选，按最高等级计分）',
+                options: [
+                    { text: '听说过"人工智能""大模型"，但不知道具体是什么', level: 'L1', score: 1 },
+                    { text: '知道 Prompt（提示词）、ChatGPT、DeepSeek 等基本概念', level: 'L2', score: 2 },
+                    { text: '了解"提示词工程（Prompt Engineering）""上下文窗口""Token"等', level: 'L2', score: 3 },
+                    { text: '了解 API、Function Calling、Agent、RAG 等概念', level: 'L3', score: 4 },
+                    { text: '了解 Transformer 架构、注意力机制、微调（Fine-tuning）等', level: 'L4', score: 5 }
+                ]
+            },
+            {
+                id: 'Q3',
+                question: '你使用 AI 的频率和场景是？',
+                options: [
+                    { text: '从未使用过', level: 'L1', score: 1 },
+                    { text: '偶尔用（每周不到 1 次），主要用于查资料、写文案、翻译', level: 'L2', score: 2 },
+                    { text: '经常用（每周 3 次以上），用于辅助学习或工作', level: 'L2', score: 3 },
+                    { text: '重度使用（每天），已将其嵌入工作流（如写代码、自动化脚本）', level: 'L3', score: 4 },
+                    { text: '我不仅自己用，还帮别人搭建或配置 AI 工具', level: 'L4', score: 5 }
+                ]
+            },
+            {
+                id: 'Q4',
+                question: '你在编程或技术方面的背景是？',
+                options: [
+                    { text: '不会编程，从未写过代码', level: 'L1', score: 1 },
+                    { text: '了解基础语法（如 Python / C 入门），能写简单脚本', level: 'L2', score: 2 },
+                    { text: '能独立完成小型项目，熟悉 Git、命令行等工具', level: 'L2', score: 3 },
+                    { text: '能阅读和编写中等复杂度代码，了解 API 调用和 Web 开发基础', level: 'L3', score: 4 },
+                    { text: '有实际项目经验，能独立完成系统级开发或模型部署', level: 'L4', score: 5 }
+                ]
+            },
+            {
+                id: 'Q5',
+                question: '如果让你用 AI 完成一个任务，你最可能怎么做？',
+                options: [
+                    { text: '不知道怎么用 AI 完成这个任务', level: 'L1', score: 1 },
+                    { text: '打开 DeepSeek/Kimi 网页，用自然语言描述需求', level: 'L2', score: 2 },
+                    { text: '会写详细的 Prompt，知道如何让 AI 输出更精准的结果', level: 'L2', score: 3 },
+                    { text: '会调用 AI 的 API，或使用 Agent 工具（如 Cursor、Claude Code）自动执行', level: 'L3', score: 4 },
+                    { text: '会自己搭建 RAG 系统、微调模型，或开发 AI 原生应用', level: 'L4', score: 5 }
+                ]
+            }
+        ];
+
+        var occupationData = [
+            { id: 'student', icon: '🎓', name: '学生', desc: '中小学生、本科生、研究生' },
+            { id: 'educator', icon: '👨‍🏫', name: '教育从业者', desc: '教师、高校教授、培训讲师' },
+            { id: 'technician', icon: '💻', name: '技术人员', desc: '程序员、算法工程师、硬件工程师' },
+            { id: 'non-tech', icon: '📊', name: '非技术职场人', desc: '产品经理、运营、市场、设计' },
+            { id: 'manager', icon: '👔', name: '管理者', desc: '企业管理者、创业者' },
+            { id: 'other', icon: '👤', name: '其他', desc: '退休人员、自由职业者' }
+        ];
+
+        var assessmentState = {
+            currentStep: 1,
+            currentQuestion: 0,
+            answers: {},
+            totalScore: 0,
+            level: null,
+            occupation: null
+        };
+
+        function startAssessment() {
+            assessmentState.currentStep = 1;
+            assessmentState.currentQuestion = 0;
+            assessmentState.answers = {};
+            assessmentState.totalScore = 0;
+            
+            document.getElementById('assessmentIntro').style.display = 'none';
+            document.getElementById('assessmentQuiz').style.display = 'block';
+            document.getElementById('occupationContainer').style.display = 'none';
+            document.getElementById('resultContainer').style.display = 'none';
+            
+            updateAssessmentSteps(1);
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            var q = assessmentQuestions[assessmentState.currentQuestion];
+            var total = assessmentQuestions.length;
+            
+            var progress = ((assessmentState.currentQuestion + 1) / total) * 100;
+            document.getElementById('quizProgressFill').style.width = progress + '%';
+            document.getElementById('quizProgressText').textContent = (assessmentState.currentQuestion + 1) + ' / ' + total;
+            
+            document.getElementById('quizQuestion').textContent = q.question;
+            
+            var optionsHtml = '';
+            var letters = ['A', 'B', 'C', 'D', 'E'];
+            for (var i = 0; i < q.options.length; i++) {
+                var opt = q.options[i];
+                var isSelected = assessmentState.answers[q.id] === i;
+                optionsHtml += '<div class="quiz-option' + (isSelected ? ' selected' : '') + '" onclick="selectOption(' + i + ')">';
+                optionsHtml += '<div class="option-letter">' + letters[i] + '</div>';
+                optionsHtml += '<div class="option-content">';
+                optionsHtml += '<div class="option-text">' + opt.text + '</div>';
+                optionsHtml += '<div class="option-level">对应等级：' + opt.level + '（+' + opt.score + '分）</div>';
+                optionsHtml += '</div></div>';
+            }
+            document.getElementById('quizOptions').innerHTML = optionsHtml;
+            
+            document.getElementById('btnPrev').disabled = assessmentState.currentQuestion === 0;
+            document.getElementById('btnNext').disabled = !assessmentState.answers.hasOwnProperty(q.id);
+            document.getElementById('btnNext').textContent = assessmentState.currentQuestion === total - 1 ? '查看结果 ➡️' : '下一题 ➡️';
+        }
+
+        function selectOption(index) {
+            var q = assessmentQuestions[assessmentState.currentQuestion];
+            assessmentState.answers[q.id] = index;
+            
+            var options = document.querySelectorAll('.quiz-option');
+            for (var i = 0; i < options.length; i++) {
+                options[i].classList.remove('selected');
+            }
+            options[index].classList.add('selected');
+            
+            document.getElementById('btnNext').disabled = false;
+            
+            setTimeout(function() {
+                if (assessmentState.currentQuestion < assessmentQuestions.length - 1) {
+                    nextQuestion();
+                }
+            }, 300);
+        }
+
+        function prevQuestion() {
+            if (assessmentState.currentQuestion > 0) {
+                assessmentState.currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            var q = assessmentQuestions[assessmentState.currentQuestion];
+            if (!assessmentState.answers.hasOwnProperty(q.id)) return;
+            
+            if (assessmentState.currentQuestion < assessmentQuestions.length - 1) {
+                assessmentState.currentQuestion++;
+                renderQuestion();
+            } else {
+                calculateResult();
+            }
+        }
+
+        function calculateResult() {
+            var totalScore = 0;
+            var hasNoExperience = false;
+            var hasApiExperience = false;
+            
+            for (var i = 0; i < assessmentQuestions.length; i++) {
+                var q = assessmentQuestions[i];
+                var answerIndex = assessmentState.answers[q.id];
+                var score = q.options[answerIndex].score;
+                totalScore += score;
+                
+                if (q.id === 'Q1' && answerIndex === 0) hasNoExperience = true;
+                if ((q.id === 'Q1' && answerIndex >= 3) || (q.id === 'Q5' && answerIndex >= 3)) {
+                    hasApiExperience = true;
+                }
+            }
+            
+            assessmentState.totalScore = totalScore;
+            
+            var level;
+            if (hasNoExperience) {
+                level = 'L1';
+            } else if (hasApiExperience && totalScore >= 15) {
+                level = 'L3';
+            } else if (totalScore >= 20) {
+                level = 'L4';
+            } else if (totalScore >= 15) {
+                level = 'L3';
+            } else if (totalScore >= 10) {
+                level = 'L2';
+            } else {
+                level = 'L1';
+            }
+            
+            assessmentState.level = level;
+            
+            if (level === 'L1') {
+                alert('L1 引导页功能已准备就绪！');
+                showOccupationSelection();
+            } else {
+                showOccupationSelection();
+            }
+        }
+
+        function showOccupationSelection() {
+            updateAssessmentSteps(2);
+            document.getElementById('assessmentQuiz').style.display = 'none';
+            document.getElementById('occupationContainer').style.display = 'block';
+            
+            var grid = document.getElementById('occupationGrid');
+            var html = '';
+            for (var i = 0; i < occupationData.length; i++) {
+                var occ = occupationData[i];
+                html += '<div class="occupation-card" onclick="selectOccupation(\'' + occ.id + '\')">';
+                html += '<div class="occupation-icon">' + occ.icon + '</div>';
+                html += '<div class="occupation-name">' + occ.name + '</div>';
+                html += '<div class="occupation-desc">' + occ.desc + '</div>';
+                html += '</div>';
+            }
+            grid.innerHTML = html;
+        }
+
+        function selectOccupation(occId) {
+            assessmentState.occupation = occId;
+            var cards = document.querySelectorAll('.occupation-card');
+            for (var i = 0; i < cards.length; i++) {
+                cards[i].classList.remove('selected');
+            }
+            event.currentTarget.classList.add('selected');
+        }
+
+        function submitOccupation() {
+            if (!assessmentState.occupation) {
+                alert('请选择你的职业身份');
+                return;
+            }
+            showResults();
+        }
+
+        function showResults() {
+            updateAssessmentSteps(3);
+            document.getElementById('occupationContainer').style.display = 'none';
+            document.getElementById('resultContainer').style.display = 'block';
+            
+            var badge = document.getElementById('resultBadge');
+            badge.className = 'result-badge ' + assessmentState.level.toLowerCase();
+            badge.textContent = assessmentState.level;
+            
+            var levelNames = {
+                L1: '听说过但没用过',
+                L2: '能简单使用网页端 AI',
+                L3: '会调用 API / 使用 Agent 工具',
+                L4: '懂底层原理，能自己开发 AI 工具'
+            };
+            
+            document.getElementById('resultTitle').textContent = '你的 AI 能力等级：' + levelNames[assessmentState.level];
+            document.getElementById('resultDesc').textContent = '评估完成！以下是为你推荐的学习资源：';
+            
+            // 显示推荐
+            var container = document.getElementById('resultResources');
+            container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);">推荐资源加载中...</div>';
+        }
+
+        function updateAssessmentSteps(step) {
+            assessmentState.currentStep = step;
+            var steps = document.querySelectorAll('.step');
+            var lines = document.querySelectorAll('.step-line');
+            
+            for (var i = 0; i < steps.length; i++) {
+                steps[i].classList.remove('active', 'completed');
+                if (i + 1 < step) {
+                    steps[i].classList.add('completed');
+                } else if (i + 1 === step) {
+                    steps[i].classList.add('active');
+                }
+            }
+            
+            for (var j = 0; j < lines.length; j++) {
+                lines[j].classList.remove('completed');
+                if (j + 1 < step) {
+                    lines[j].classList.add('completed');
+                }
+            }
+        }
+
+        function restartAssessment() {
+            startAssessment();
+        }
+    </script>
+</body>
+</html>

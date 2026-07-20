@@ -1858,3 +1858,440 @@ function regenerateGlm(question) {
     chatHistory.scrollTop = chatHistory.scrollHeight;
     callBigModelChatStream(question, loadingId);
 }
+
+// ===== AI 专项学习功能 =====
+
+// 全局状态
+var assessmentState = {
+    currentStep: 1,
+    currentQuestion: 0,
+    answers: {},
+    totalScore: 0,
+    level: null,
+    occupation: null,
+    subOccupation: null
+};
+
+// 开始评估
+function startAssessment() {
+    assessmentState.currentStep = 1;
+    assessmentState.currentQuestion = 0;
+    assessmentState.answers = {};
+    assessmentState.totalScore = 0;
+    
+    document.getElementById('assessmentIntro').style.display = 'none';
+    document.getElementById('assessmentQuiz').style.display = 'block';
+    document.getElementById('occupationContainer').style.display = 'none';
+    document.getElementById('resultContainer').style.display = 'none';
+    document.getElementById('l1Guide').style.display = 'none';
+    
+    updateAssessmentSteps(1);
+    renderQuestion();
+}
+
+// 渲染问题
+function renderQuestion() {
+    var q = assessmentQuestions[assessmentState.currentQuestion];
+    var total = assessmentQuestions.length;
+    
+    // 更新进度
+    var progress = ((assessmentState.currentQuestion + 1) / total) * 100;
+    document.getElementById('quizProgressFill').style.width = progress + '%';
+    document.getElementById('quizProgressText').textContent = (assessmentState.currentQuestion + 1) + ' / ' + total;
+    
+    // 更新问题
+    document.getElementById('quizQuestion').innerHTML = q.question;
+    
+    // 渲染选项
+    var optionsHtml = '';
+    var letters = ['A', 'B', 'C', 'D', 'E'];
+    for (var i = 0; i < q.options.length; i++) {
+        var opt = q.options[i];
+        var isSelected = assessmentState.answers[q.id] === i;
+        optionsHtml += '<div class="quiz-option' + (isSelected ? ' selected' : '') + '" onclick="selectOption(' + i + ')" tabindex="0" role="radio" aria-checked="' + isSelected + '">';
+        optionsHtml += '<div class="option-letter">' + letters[i] + '</div>';
+        optionsHtml += '<div class="option-content">';
+        optionsHtml += '<div class="option-text">' + opt.text + '</div>';
+        optionsHtml += '<div class="option-level">对应等级：' + opt.level + '（+' + opt.score + '分）</div>';
+        optionsHtml += '</div></div>';
+    }
+    document.getElementById('quizOptions').innerHTML = optionsHtml;
+    
+    // 更新按钮状态
+    document.getElementById('btnPrev').disabled = assessmentState.currentQuestion === 0;
+    document.getElementById('btnNext').disabled = !assessmentState.answers.hasOwnProperty(q.id);
+    document.getElementById('btnNext').textContent = assessmentState.currentQuestion === total - 1 ? '查看结果 ➡️' : '下一题 ➡️';
+}
+
+// 选择选项
+function selectOption(index) {
+    var q = assessmentQuestions[assessmentState.currentQuestion];
+    assessmentState.answers[q.id] = index;
+    
+    // 更新UI
+    var options = document.querySelectorAll('.quiz-option');
+    for (var i = 0; i < options.length; i++) {
+        options[i].classList.remove('selected');
+        options[i].setAttribute('aria-checked', 'false');
+    }
+    options[index].classList.add('selected');
+    options[index].setAttribute('aria-checked', 'true');
+    
+    // 启用下一题按钮
+    document.getElementById('btnNext').disabled = false;
+    
+    // 自动进入下一题（延迟300ms）
+    setTimeout(function() {
+        if (assessmentState.currentQuestion < assessmentQuestions.length - 1) {
+            nextQuestion();
+        }
+    }, 300);
+}
+
+// 上一题
+function prevQuestion() {
+    if (assessmentState.currentQuestion > 0) {
+        assessmentState.currentQuestion--;
+        renderQuestion();
+    }
+}
+
+// 下一题
+function nextQuestion() {
+    var q = assessmentQuestions[assessmentState.currentQuestion];
+    if (!assessmentState.answers.hasOwnProperty(q.id)) return;
+    
+    if (assessmentState.currentQuestion < assessmentQuestions.length - 1) {
+        assessmentState.currentQuestion++;
+        renderQuestion();
+    } else {
+        // 完成问卷，计算结果
+        calculateResult();
+    }
+}
+
+// 计算结果
+function calculateResult() {
+    var totalScore = 0;
+    var hasApiExperience = false;
+    var hasNoExperience = false;
+    
+    for (var i = 0; i < assessmentQuestions.length; i++) {
+        var q = assessmentQuestions[i];
+        var answerIndex = assessmentState.answers[q.id];
+        var score = q.options[answerIndex].score;
+        totalScore += score;
+        
+        // 检查特殊条件
+        if (q.id === 'Q1' && answerIndex === 0) hasNoExperience = true;
+        if ((q.id === 'Q1' && answerIndex >= 3) || (q.id === 'Q5' && answerIndex >= 3)) {
+            hasApiExperience = true;
+        }
+    }
+    
+    assessmentState.totalScore = totalScore;
+    
+    // 定级逻辑
+    var level;
+    if (hasNoExperience) {
+        level = 'L1';
+    } else if (hasApiExperience && totalScore >= 15) {
+        level = 'L3';
+    } else if (totalScore >= 20) {
+        level = 'L4';
+    } else if (totalScore >= 15) {
+        level = 'L3';
+    } else if (totalScore >= 10) {
+        level = 'L2';
+    } else {
+        level = 'L1';
+    }
+    
+    assessmentState.level = level;
+    
+    // 显示结果或L1引导
+    if (level === 'L1') {
+        showL1Guide();
+    } else {
+        showOccupationSelection();
+    }
+}
+
+// 显示L1引导页
+function showL1Guide() {
+    updateAssessmentSteps(1);
+    document.getElementById('assessmentQuiz').style.display = 'none';
+    document.getElementById('l1Guide').style.display = 'block';
+    document.getElementById('btnL1Continue').disabled = true;
+    
+    // 监听复选框
+    document.getElementById('l1Completed').onchange = function() {
+        document.getElementById('btnL1Continue').disabled = !this.checked;
+    };
+}
+
+// 从L1继续
+function continueFromL1() {
+    showOccupationSelection();
+}
+
+// 显示职业选择
+function showOccupationSelection() {
+    updateAssessmentSteps(2);
+    document.getElementById('assessmentQuiz').style.display = 'none';
+    document.getElementById('l1Guide').style.display = 'none';
+    document.getElementById('occupationContainer').style.display = 'block';
+    document.getElementById('resultContainer').style.display = 'none';
+    
+    // 渲染职业卡片
+    var grid = document.getElementById('occupationGrid');
+    var html = '';
+    for (var i = 0; i < occupationData.length; i++) {
+        var occ = occupationData[i];
+        html += '<div class="occupation-card" onclick="selectOccupation(\'' + occ.id + '\')" tabindex="0" role="radio" aria-checked="false">';
+        html += '<div class="occupation-icon">' + occ.icon + '</div>';
+        html += '<div class="occupation-name">' + occ.name + '</div>';
+        html += '<div class="occupation-desc">' + occ.desc + '</div>';
+        html += '</div>';
+    }
+    grid.innerHTML = html;
+    
+    // 隐藏其他输入框
+    document.getElementById('occupationOther').style.display = 'none';
+}
+
+// 选择职业
+function selectOccupation(occId) {
+    assessmentState.occupation = occId;
+    
+    // 更新UI
+    var cards = document.querySelectorAll('.occupation-card');
+    for (var i = 0; i < cards.length; i++) {
+        cards[i].classList.remove('selected');
+        cards[i].setAttribute('aria-checked', 'false');
+    }
+    event.currentTarget.classList.add('selected');
+    event.currentTarget.setAttribute('aria-checked', 'true');
+    
+    // 如果是"其他"，显示输入框
+    if (occId === 'other') {
+        document.getElementById('occupationOther').style.display = 'block';
+        document.getElementById('occupationCustom').focus();
+    } else {
+        document.getElementById('occupationOther').style.display = 'none';
+    }
+}
+
+// 提交职业选择
+function submitOccupation() {
+    if (!assessmentState.occupation) {
+        alert('请选择你的职业身份');
+        return;
+    }
+    
+    if (assessmentState.occupation === 'other') {
+        var custom = document.getElementById('occupationCustom').value.trim();
+        if (!custom) {
+            alert('请说明你的职业');
+            return;
+        }
+        assessmentState.subOccupation = custom;
+    } else {
+        var occ = occupationData.find(function(o) { return o.id === assessmentState.occupation; });
+        assessmentState.subOccupation = occ.sub[0];
+    }
+    
+    showResults();
+}
+
+// 显示结果
+function showResults() {
+    updateAssessmentSteps(3);
+    document.getElementById('occupationContainer').style.display = 'none';
+    document.getElementById('resultContainer').style.display = 'block';
+    
+    // 设置等级徽章
+    var badge = document.getElementById('resultBadge');
+    badge.className = 'result-badge ' + assessmentState.level.toLowerCase();
+    badge.textContent = assessmentState.level;
+    
+    // 设置标题和描述
+    var levelNames = {
+        L1: '听说过但没用过',
+        L2: '能简单使用网页端 AI',
+        L3: '会调用 API / 使用 Agent 工具',
+        L4: '懂底层原理，能自己开发 AI 工具'
+    };
+    
+    var levelDescs = {
+        L1: '你已经迈出了了解 AI 的第一步！接下来让我们从最简单的使用开始。',
+        L2: '你已经掌握了 AI 的基本使用！接下来可以提升使用效率，掌握更多技巧。',
+        L3: '你已经具备较强的 AI 应用能力！接下来可以深入工程化实践和工具链整合。',
+        L4: '你已经具备深厚的 AI 技术基础！接下来可以探索前沿技术和系统设计。'
+    };
+    
+    document.getElementById('resultTitle').textContent = '你的 AI 能力等级：' + levelNames[assessmentState.level];
+    document.getElementById('resultDesc').textContent = levelDescs[assessmentState.level];
+    document.getElementById('resultOccupation').textContent = assessmentState.subOccupation || assessmentState.occupation;
+    
+    // 渲染推荐资源
+    renderRecommendations('all');
+}
+
+// 渲染推荐资源
+function renderRecommendations(filter) {
+    var container = document.getElementById('resultResources');
+    var level = assessmentState.level;
+    var occ = assessmentState.occupation;
+    
+    // 获取推荐资源
+    var resources = [];
+    var levelData = courseRecommendations[level];
+    
+    if (filter === 'all') {
+        // 显示全部推荐
+        if (levelData.all) resources = resources.concat(levelData.all);
+        if (occ && occ !== 'other' && levelData[occ]) {
+            resources = resources.concat(levelData[occ]);
+        }
+        // 去重
+        resources = resources.filter(function(item, index, self) {
+            return index === self.findIndex(function(t) { return t.name === item.name; });
+        });
+    } else {
+        // 按类型筛选
+        if (levelData.all) {
+            resources = levelData.all.filter(function(r) { return r.type === filter; });
+        }
+        if (occ && occ !== 'other' && levelData[occ]) {
+            var occResources = levelData[occ].filter(function(r) { return r.type === filter; });
+            resources = resources.concat(occResources);
+        }
+    }
+    
+    // 渲染
+    var html = '';
+    var typeLabels = { video: '视频', article: '图文', tool: '工具' };
+    
+    if (resources.length === 0) {
+        html = '<div style="text-align:center;padding:40px;color:var(--text-muted);">暂无该类型推荐资源</div>';
+    } else {
+        for (var i = 0; i < resources.length; i++) {
+            var r = resources[i];
+            html += '<div class="resource-recommend-card">';
+            html += '<div class="resource-recommend-header">';
+            html += '<div class="resource-recommend-icon">' + r.icon + '</div>';
+            html += '<div>';
+            html += '<div class="resource-recommend-title">' + r.name + '</div>';
+            html += '<span class="resource-recommend-type">' + typeLabels[r.type] + '</span>';
+            html += '</div>';
+            html += '</div>';
+            html += '<div class="resource-recommend-reason">' + r.reason + '</div>';
+            html += '<a href="' + r.link + '" target="_blank" class="resource-recommend-link">查看资源 →</a>';
+            html += '</div>';
+        }
+    }
+    
+    container.innerHTML = html;
+}
+
+// 更新步骤指示器
+function updateAssessmentSteps(step) {
+    assessmentState.currentStep = step;
+    var steps = document.querySelectorAll('.step');
+    var lines = document.querySelectorAll('.step-line');
+    
+    for (var i = 0; i < steps.length; i++) {
+        steps[i].classList.remove('active', 'completed');
+        if (i + 1 < step) {
+            steps[i].classList.add('completed');
+        } else if (i + 1 === step) {
+            steps[i].classList.add('active');
+        }
+    }
+    
+    for (var j = 0; j < lines.length; j++) {
+        lines[j].classList.remove('completed');
+        if (j + 1 < step) {
+            lines[j].classList.add('completed');
+        }
+    }
+}
+
+// 重新评估
+function restartAssessment() {
+    startAssessment();
+}
+
+// 保存评估结果
+function saveAssessmentResult() {
+    var result = {
+        aiLevel: assessmentState.level,
+        occupation: assessmentState.occupation,
+        subOccupation: assessmentState.subOccupation,
+        assessmentDate: new Date().toISOString().split('T')[0],
+        answers: assessmentState.answers,
+        totalScore: assessmentState.totalScore,
+        history: []
+    };
+    
+    // 读取历史记录
+    var saved = localStorage.getItem('aiAssessmentHistory');
+    if (saved) {
+        try {
+            var history = JSON.parse(saved);
+            result.history = history;
+        } catch (e) {
+            result.history = [];
+        }
+    }
+    
+    // 添加当前记录
+    result.history.push({
+        date: result.assessmentDate,
+        level: result.aiLevel,
+        score: result.totalScore,
+        occupation: result.subOccupation
+    });
+    
+    // 保存
+    localStorage.setItem('aiAssessmentHistory', JSON.stringify(result.history));
+    localStorage.setItem('aiAssessmentResult', JSON.stringify(result));
+    
+    alert('评估结果已保存！你可以在"关于我"页面查看历史记录。');
+}
+
+// 复制提示词
+function copyPrompt(text) {
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(function() {
+            alert('已复制到剪贴板！');
+        });
+    } else {
+        var textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        alert('已复制到剪贴板！');
+    }
+}
+
+// 初始化标签页切换
+document.addEventListener('DOMContentLoaded', function() {
+    // 原有的初始化代码...
+    
+    // 添加结果标签页切换
+    var resultTabs = document.querySelectorAll('.result-tab');
+    for (var i = 0; i < resultTabs.length; i++) {
+        resultTabs[i].addEventListener('click', function() {
+            var tabs = document.querySelectorAll('.result-tab');
+            for (var j = 0; j < tabs.length; j++) {
+                tabs[j].classList.remove('active');
+            }
+            this.classList.add('active');
+            renderRecommendations(this.getAttribute('data-resource'));
+        });
+    }
+});
